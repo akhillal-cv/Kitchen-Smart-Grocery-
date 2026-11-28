@@ -1,0 +1,2494 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PantryVoice — Smart Kitchen Grocery List</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, Plus Jakarta Sans & Noto Sans Malayalam -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Malayalam', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Noto Sans Malayalam', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF8F5',
+// ... existing code ... -->
+                    <p class="text-[11px] font-medium text-stone-500 mt-0.5 flex items-center gap-1">
+                        <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                        <span id="sync-status">Connecting...</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Bilingual Language Switcher (EN | മലയാളം) -->
+                <div class="inline-flex items-center bg-sand p-0.5 rounded-xl border border-stone-200/90" role="group" aria-label="Language Switcher">
+                    <button type="button" id="lang-btn-en" data-lang="en" class="lang-toggle-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-stone-900 shadow-2xs transition-all">
+                        EN
+                    </button>
+                    <button type="button" id="lang-btn-ml" data-lang="ml" class="lang-toggle-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 transition-all">
+                        മലയാളം
+                    </button>
+                </div>
+
+                <button id="btn-quick-extra" type="button" class="text-xs font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5" title="Log an unplanned purchase">
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-600"></i>
+                    <span id="lbl-quick-extra-full" class="hidden sm:inline">Log Extra Buy</span>
+                    <span id="lbl-quick-extra-short" class="sm:hidden">+ Extra</span>
+                </button>
+                <button id="btn-help" type="button" class="p-2 text-stone-500 hover:text-stone-800 hover:bg-stone-200/60 rounded-xl transition-colors" title="Voice Command Examples">
+                    <i data-lucide="help-circle" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-5">
+
+        <!-- Voice Command & Quick Input Hero Card (Always Accessible) -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200/70 relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row items-center gap-5">
+                <!-- Prominent Microphone Button + Speech Language Pill -->
+                <div class="flex flex-col items-center gap-2 shrink-0">
+                    <div class="relative flex items-center justify-center">
+                        <div id="mic-pulse-ring" class="hidden absolute inset-0 rounded-full bg-terracotta-500 animate-pulse-ring"></div>
+                        <button id="btn-mic" type="button" aria-label="Record Voice Note"
+                            class="relative z-10 w-20 h-20 rounded-full bg-sage-500 hover:bg-sage-600 active:scale-95 text-white shadow-lg shadow-sage-500/25 flex flex-col items-center justify-center transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-sage-200">
+                            <i id="mic-icon" data-lucide="mic" class="w-8 h-8"></i>
+                            <span id="mic-label" class="text-[10px] font-bold uppercase tracking-wider mt-1">Speak</span>
+                        </button>
+                    </div>
+                    <!-- Speech Recognition Language Selector -->
+                    <div class="inline-flex items-center bg-sand p-0.5 rounded-lg border border-stone-200/80 text-[10px] font-bold">
+                        <button type="button" id="speech-lang-ml" data-speech="ml-IN" class="speech-lang-btn px-2 py-0.5 rounded-md text-stone-600 hover:text-stone-900 transition-colors" title="Malayalam Voice Input">
+                            മലയാളം
+                        </button>
+                        <button type="button" id="speech-lang-en" data-speech="en-IN" class="speech-lang-btn px-2 py-0.5 rounded-md bg-white text-stone-900 shadow-2xs transition-colors" title="English / Manglish Voice Input">
+                            EN-IN
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Status, Live Transcript & Text Fallback -->
+                <div class="flex-1 w-full text-center sm:text-left space-y-3">
+                    <div>
+                        <div class="flex items-center justify-center sm:justify-between gap-2">
+                            <h2 id="voice-status-title" class="font-display font-bold text-base sm:text-lg text-stone-900">
+                                Tap the mic to add, remove, or log a purchase
+                            </h2>
+                            <!-- Sound Wave Visualizer (visible while recording) -->
+                            <div id="sound-visualizer" class="hidden flex items-center gap-1 h-6 px-2">
+                                <span class="sound-bar w-1 bg-terracotta-500 rounded-full"></span>
+                                <span class="sound-bar w-1 bg-terracotta-500 rounded-full"></span>
+                                <span class="sound-bar w-1 bg-terracotta-500 rounded-full"></span>
+                                <span class="sound-bar w-1 bg-terracotta-500 rounded-full"></span>
+                                <span class="sound-bar w-1 bg-terracotta-500 rounded-full"></span>
+                            </div>
+                        </div>
+                        <p id="voice-status-subtitle" class="text-xs sm:text-sm text-stone-500 mt-0.5">
+                            <span id="lbl-try-prefix">Try:</span> <button type="button" id="hero-example-prompt" class="example-prompt text-sage-600 font-medium hover:underline text-left">"Bought 2 liters milk from Blinkit for ₹140"</button>
+                        </p>
+                    </div>
+
+                    <!-- Live Speech Interim Box -->
+                    <div id="live-transcript-box" class="hidden bg-sand/70 border border-stone-200 rounded-2xl px-3.5 py-2.5 text-sm text-stone-700 italic flex items-center justify-between gap-2">
+                        <span id="live-transcript-text">Listening...</span>
+                        <button id="btn-stop-send" type="button" class="text-xs font-bold bg-terracotta-500 text-white px-2.5 py-1 rounded-lg hover:bg-terracotta-600 shrink-0">
+                            Done
+                        </button>
+                    </div>
+
+                    <!-- Text Input Fallback -->
+                    <form id="text-command-form" class="flex items-center gap-2 pt-1">
+                        <div class="relative flex-1">
+                            <input id="text-command-input" type="text"
+                                placeholder="Type command (e.g., 'Got extra dark chocolate at Supermarket for 150')..."
+                                class="w-full bg-cream border border-stone-200 focus:border-sage-500 focus:bg-white rounded-2xl pl-4 pr-10 py-2.5 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-sage-500/20 transition-all">
+                            <button type="button" id="btn-clear-input" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <button id="btn-text-submit" type="submit"
+                            class="bg-stone-900 hover:bg-stone-800 active:scale-95 text-white px-4 py-2.5 rounded-2xl text-sm font-semibold transition-all flex items-center gap-1.5 shrink-0 shadow-sm">
+                            <span id="lbl-send-btn">Send</span>
+                            <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Processing Overlay Bar -->
+            <div id="processing-banner" class="hidden mt-4 pt-3 border-t border-stone-100 flex items-center justify-center sm:justify-start gap-2.5 text-xs font-medium text-sage-700">
+                <svg class="animate-spin h-4 w-4 text-sage-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span id="processing-text">Understanding your grocery note with AI...</span>
+            </div>
+        </section>
+
+        <!-- Recent Voice / Command Action Log -->
+        <section id="command-log-section" class="hidden">
+            <div class="bg-sage-50/90 border border-sage-200/80 rounded-2xl p-3.5 sm:px-4 flex items-start justify-between gap-3">
+                <div class="flex items-start gap-2.5">
+                    <div class="w-7 h-7 rounded-xl bg-sage-500/15 text-sage-700 flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    </div>
+                    <div class="text-xs sm:text-sm">
+                        <p class="font-semibold text-stone-900" id="log-summary">Updated grocery list</p>
+                        <p class="text-stone-500 text-xs mt-0.5 line-clamp-1" id="log-transcript">"..."</p>
+                    </div>
+                </div>
+                <button id="btn-toggle-history" type="button" class="text-xs font-semibold text-sage-700 hover:text-sage-800 underline shrink-0 py-1">
+                    Voice Log
+                </button>
+            </div>
+        </section>
+
+        <!-- Primary Navigation Tabs -->
+        <nav class="bg-sand p-1.5 rounded-2xl border border-stone-200/80 grid grid-cols-3 gap-1.5 shadow-2xs">
+            <button type="button" data-view="list" class="main-nav-tab active flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-900 shadow-sm transition-all">
+                <i data-lucide="list-todo" class="w-4 h-4 text-sage-600 shrink-0"></i>
+                <span id="nav-lbl-list" class="truncate">Shopping List</span>
+                <span id="nav-badge-list" class="bg-sage-100 text-sage-800 text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+            </button>
+            <button type="button" data-view="purchases" class="main-nav-tab flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition-all">
+                <i data-lucide="receipt" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <span id="nav-lbl-purchases" class="truncate">Purchased Log</span>
+                <span id="nav-badge-purchases" class="bg-stone-200/80 text-stone-700 text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+            </button>
+            <button type="button" data-view="insights" class="main-nav-tab flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition-all">
+                <i data-lucide="pie-chart" class="w-4 h-4 text-terracotta-500 shrink-0"></i>
+                <span id="nav-lbl-insights" class="truncate">Insights</span>
+            </button>
+        </nav>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: SHOPPING LIST (PLANNED ITEMS TO BUY)              -->
+        <!-- ========================================================= -->
+        <div id="view-list" class="space-y-4">
+            <!-- Filters & Quick Actions -->
+            <section class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-stone-500">
+                            <span id="lbl-items-needed">Items Needed:</span> <span id="count-needed" class="text-stone-900">0</span>
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="btn-open-add-modal" type="button" class="text-xs font-semibold text-stone-700 bg-white hover:bg-stone-50 border border-stone-200 px-3 py-2 rounded-xl shadow-2xs flex items-center gap-1.5 transition-colors">
+                            <i data-lucide="plus" class="w-3.5 h-3.5 text-sage-600"></i>
+                            <span id="lbl-add-planned">Add Planned Item</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Horizontal Scrollable Category Pills -->
+                <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button type="button" data-category="All" class="cat-pill active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white transition-all">
+                        All Categories
+                    </button>
+                    <button type="button" data-category="Produce" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-600 hover:border-stone-300 transition-all">
+                        🥬 Produce
+                    </button>
+                    <button type="button" data-category="Dairy & Eggs" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-600 hover:border-stone-300 transition-all">
+                        🥛 Dairy & Eggs
+                    </button>
+                    <button type="button" data-category="Pantry & Staples" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-600 hover:border-stone-300 transition-all">
+                        🫙 Pantry & Staples
+                    </button>
+                    <button type="button" data-category="Meat & Seafood" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-600 hover:border-stone-300 transition-all">
+                        🥩 Meat & Seafood
+                    </button>
+                    <button type="button" data-category="Bakery" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-600 hover:border-stone-300 transition-all">
+                        🥖 Bakery
+                    </button>
+                    <button type="button" data-category="Household" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-600 hover:border-stone-300 transition-all">
+                        🧼 Household
+                    </button>
+                    <button type="button" data-category="Other" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-600 hover:border-stone-300 transition-all">
+                        📦 Other
+                    </button>
+                </div>
+            </section>
+
+            <!-- Grocery List Container -->
+            <section id="grocery-list-container" class="space-y-4">
+                <!-- Loading State -->
+                <div id="list-loading" class="bg-white rounded-3xl p-10 text-center border border-stone-200/70">
+                    <div class="inline-block animate-spin rounded-full h-7 w-7 border-2 border-sage-500 border-t-transparent mb-3"></div>
+                    <p id="lbl-loading-list" class="text-sm font-medium text-stone-500">Loading your kitchen list...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div id="list-empty" class="hidden bg-white rounded-3xl p-8 sm:p-12 text-center border border-stone-200/70 space-y-4">
+                    <div class="w-16 h-16 rounded-2xl bg-sage-50 text-sage-600 flex items-center justify-center mx-auto">
+                        <i data-lucide="shopping-bag" class="w-8 h-8"></i>
+                    </div>
+                    <div class="max-w-sm mx-auto space-y-1.5">
+                        <h3 id="lbl-empty-list-title" class="font-display font-bold text-lg text-stone-900">Your shopping list is clear!</h3>
+                        <p id="lbl-empty-list-desc" class="text-sm text-stone-500">Tap the microphone to add items you need, or log an unplanned purchase directly.</p>
+                    </div>
+                    <div id="empty-list-examples" class="flex flex-wrap justify-center gap-2 pt-2">
+                        <button type="button" class="example-prompt text-xs bg-sand hover:bg-stone-200/80 text-stone-700 font-medium px-3.5 py-2 rounded-xl transition-colors">
+                            + "Add 2 liters milk, 1 dozen eggs, and bananas"
+                        </button>
+                        <button type="button" class="example-prompt text-xs bg-sand hover:bg-stone-200/80 text-stone-700 font-medium px-3.5 py-2 rounded-xl transition-colors">
+                            + "We need olive oil, sourdough bread, and dish soap"
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Grouped Items Will Render Here -->
+                <div id="grocery-groups" class="space-y-5"></div>
+            </section>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: PURCHASED LOG (MULTI-SOURCE & EXTRA TRACKING)     -->
+        <!-- ========================================================= -->
+        <div id="view-purchases" class="hidden space-y-4">
+            <!-- Purchase Filter Controls -->
+            <div class="bg-white rounded-2xl p-3.5 border border-stone-200/80 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-pfilter="all" id="pfilter-all" class="purchase-filter-pill active px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white transition-all">
+                        All Bought
+                    </button>
+                    <button type="button" data-pfilter="planned" id="pfilter-planned" class="purchase-filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sage-50 text-sage-700 hover:bg-sage-100 transition-all">
+                        ✓ Planned
+                    </button>
+                    <button type="button" data-pfilter="extra" id="pfilter-extra" class="purchase-filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 transition-all">
+                        ⚡ Extra / Impulse
+                    </button>
+                    <button type="button" data-pfilter="online" id="pfilter-online" class="purchase-filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 hover:bg-sky-100 transition-all">
+                        📱 Online
+                    </button>
+                    <button type="button" data-pfilter="offline" id="pfilter-offline" class="purchase-filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-50 text-orange-800 hover:bg-orange-100 transition-all">
+                        🏪 Offline Store
+                    </button>
+                </div>
+
+                <button id="btn-log-purchase-direct" type="button" class="text-xs font-semibold text-white bg-sage-500 hover:bg-sage-600 px-3 py-2 rounded-xl shadow-2xs flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                    <span id="lbl-record-purchase">Record Purchase</span>
+                </button>
+            </div>
+
+            <!-- Filtered Subtotal Strip -->
+            <div class="flex items-center justify-between px-2 text-xs text-stone-500">
+                <span id="lbl-showing-purchased">Showing <strong id="purchase-filtered-count" class="text-stone-800">0</strong> purchased items</span>
+                <span><span id="lbl-filtered-total">Filtered Total:</span> <strong id="purchase-filtered-total" class="text-stone-900 font-display text-sm">₹0</strong></span>
+            </div>
+
+            <!-- Empty State for Purchases -->
+            <div id="purchases-empty" class="hidden bg-white rounded-3xl p-8 sm:p-12 text-center border border-stone-200/70 space-y-4">
+                <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
+                    <i data-lucide="receipt" class="w-8 h-8"></i>
+                </div>
+                <div class="max-w-sm mx-auto space-y-1.5">
+                    <h3 id="lbl-empty-purchases-title" class="font-display font-bold text-lg text-stone-900">No purchases logged yet</h3>
+                    <p id="lbl-empty-purchases-desc" class="text-sm text-stone-500">Check off items from your Shopping List as you buy them from Online apps or Offline stores, or speak a purchase note!</p>
+                </div>
+                <div class="pt-1">
+                    <button type="button" id="empty-purchase-example" class="example-prompt text-xs bg-sand hover:bg-stone-200/80 text-stone-700 font-medium px-3.5 py-2 rounded-xl transition-colors">
+                        Try: "Bought tomatoes from local market for 60 rupees"
+                    </button>
+                </div>
+            </div>
+
+            <!-- Purchase Cards List -->
+            <div id="purchases-list-container" class="space-y-3"></div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 3: SPENDING INSIGHTS & ANALYTICS DASHBOARD           -->
+        <!-- ========================================================= -->
+        <div id="view-insights" class="hidden space-y-5">
+            <!-- Top Summary Metrics Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <!-- Total Spend -->
+                <div class="bg-stone-900 text-white rounded-3xl p-5 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span id="lbl-stat-total" class="text-xs font-semibold uppercase tracking-wider text-stone-400">Total Grocery Spend</span>
+                        <div class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-emerald-400">
+                            <i data-lucide="wallet" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <div id="stat-total-spend" class="font-display font-extrabold text-3xl tracking-tight">₹0</div>
+                        <p id="stat-total-items" class="text-xs text-stone-400 mt-1">Across 0 items purchased</p>
+                    </div>
+                </div>
+
+                <!-- Planned Spend -->
+                <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-2xs flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span id="lbl-stat-planned" class="text-xs font-semibold uppercase tracking-wider text-sage-700">Planned List Spend</span>
+                        <span id="stat-planned-pct" class="text-xs font-bold bg-sage-50 text-sage-700 px-2 py-0.5 rounded-full border border-sage-200">0%</span>
+                    </div>
+                    <div class="mt-4">
+                        <div id="stat-planned-spend" class="font-display font-extrabold text-2xl text-stone-900">₹0</div>
+                        <p id="stat-planned-count" class="text-xs text-stone-500 mt-1">0 planned items bought</p>
+                    </div>
+                </div>
+
+                <!-- Extra / Unplanned Spend -->
+                <div class="bg-amber-50/70 rounded-3xl p-5 border border-amber-200/80 shadow-2xs flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-amber-800 flex items-center gap-1">
+                            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-600"></i> <span id="lbl-stat-extra">Extra / Impulse</span>
+                        </span>
+                        <span id="stat-extra-pct" class="text-xs font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full">0%</span>
+                    </div>
+                    <div class="mt-4">
+                        <div id="stat-extra-spend" class="font-display font-extrabold text-2xl text-amber-950">₹0</div>
+                        <p id="stat-extra-count" class="text-xs text-amber-800/80 mt-1">0 unplanned items added</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Online vs Offline & Planned vs Extra Split Bars -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Channel Split: Online vs Offline -->
+                <div class="bg-white rounded-3xl p-5 border border-stone-200/80 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 id="lbl-channel-split-title" class="font-display font-bold text-sm text-stone-900">Online vs. Offline Spend</h3>
+                        <span id="lbl-channel-split-sub" class="text-xs text-stone-400">Channel split</span>
+                    </div>
+
+                    <!-- Stacked Bar -->
+                    <div class="h-4 w-full bg-stone-100 rounded-full overflow-hidden flex">
+                        <div id="bar-online-pct" style="width: 50%" class="bg-sky-500 h-full transition-all duration-500"></div>
+                        <div id="bar-offline-pct" style="width: 50%" class="bg-orange-500 h-full transition-all duration-500"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <div class="p-3 rounded-2xl bg-sky-50/70 border border-sky-100">
+                            <div class="flex items-center gap-1.5 text-xs font-semibold text-sky-800">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                                <span id="lbl-online-apps">Online Apps</span>
+                            </div>
+                            <div id="stat-online-amount" class="font-display font-bold text-lg text-stone-900 mt-1">₹0</div>
+                            <div id="stat-online-meta" class="text-[11px] text-stone-500">0% • 0 items</div>
+                        </div>
+                        <div class="p-3 rounded-2xl bg-orange-50/70 border border-orange-100">
+                            <div class="flex items-center gap-1.5 text-xs font-semibold text-orange-800">
+                                <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                                <span id="lbl-offline-walkin">Offline Walk-in</span>
+                            </div>
+                            <div id="stat-offline-amount" class="font-display font-bold text-lg text-stone-900 mt-1">₹0</div>
+                            <div id="stat-offline-meta" class="text-[11px] text-stone-500">0% • 0 items</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Planned vs Extra Visual Comparison -->
+                <div class="bg-white rounded-3xl p-5 border border-stone-200/80 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 id="lbl-budget-disc-title" class="font-display font-bold text-sm text-stone-900">Budget Discipline: Planned vs. Extra</h3>
+                        <span id="lbl-budget-disc-sub" class="text-xs text-stone-400">Impulse tracker</span>
+                    </div>
+
+                    <!-- Stacked Bar -->
+                    <div class="h-4 w-full bg-stone-100 rounded-full overflow-hidden flex">
+                        <div id="bar-planned-pct" style="width: 100%" class="bg-sage-500 h-full transition-all duration-500"></div>
+                        <div id="bar-extra-pct" style="width: 0%" class="bg-amber-400 h-full transition-all duration-500"></div>
+                    </div>
+
+                    <div id="impulse-insight-callout" class="p-3.5 rounded-2xl bg-cream border border-stone-200/70 text-xs text-stone-600 leading-relaxed">
+                        Start logging your purchases with prices to see how much of your grocery budget goes to planned essentials vs. impulse extras.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Where You Spend More: Store Breakdown & Category Breakdown -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Top Spending by Source / Store -->
+                <div class="bg-white rounded-3xl p-5 border border-stone-200/80 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 id="lbl-where-spend-title" class="font-display font-bold text-base text-stone-900">Where You Spend More</h3>
+                            <p id="lbl-where-spend-sub" class="text-xs text-stone-500">Ranked by store & delivery app</p>
+                        </div>
+                        <div class="w-8 h-8 rounded-xl bg-sand text-stone-700 flex items-center justify-center">
+                            <i data-lucide="store" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div id="chart-by-store" class="space-y-3">
+                        <p class="text-xs text-stone-400 italic py-4 text-center">No store spending recorded yet.</p>
+                    </div>
+                </div>
+
+                <!-- Top Spending by Category -->
+                <div class="bg-white rounded-3xl p-5 border border-stone-200/80 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 id="lbl-cat-spend-title" class="font-display font-bold text-base text-stone-900">Spending by Category</h3>
+                            <p id="lbl-cat-spend-sub" class="text-xs text-stone-500">Where your grocery rupees go</p>
+                        </div>
+                        <div class="w-8 h-8 rounded-xl bg-sand text-stone-700 flex items-center justify-center">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <div id="chart-by-category" class="space-y-3">
+                        <p class="text-xs text-stone-400 italic py-4 text-center">No category spending recorded yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-md px-4"></div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: QUICK PURCHASE CHECKOUT / LOG PURCHASE           -->
+    <!-- ========================================================= -->
+    <div id="purchase-modal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-stone-200 space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span id="pmodal-badge" class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200 mb-1">
+                        ✓ Planned Item Checkout
+                    </span>
+                    <h3 id="pmodal-title" class="font-display font-bold text-lg text-stone-900">Record Purchase</h3>
+                </div>
+                <button type="button" id="btn-close-pmodal" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="purchase-form" class="space-y-4">
+                <input type="hidden" id="pmodal-planned-id">
+                <input type="hidden" id="pmodal-purchase-id">
+
+                <!-- Item Name & Qty -->
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="col-span-2">
+                        <label id="lbl-pmodal-name" for="pmodal-name" class="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1">Item Name</label>
+                        <input id="pmodal-name" type="text" required placeholder="e.g., Whole Milk / പാൽ"
+                            class="w-full bg-cream border border-stone-200 focus:border-sage-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none">
+                    </div>
+                    <div>
+                        <label id="lbl-pmodal-qty" for="pmodal-qty" class="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1">Quantity</label>
+                        <input id="pmodal-qty" type="text" placeholder="2 L"
+                            class="w-full bg-cream border border-stone-200 focus:border-sage-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Channel Selector: Online vs Offline -->
+                <div>
+                    <label id="lbl-pmodal-where" class="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Where did you buy it?</label>
+                    <div class="grid grid-cols-2 gap-2 bg-sand p-1 rounded-2xl border border-stone-200/70">
+                        <button type="button" id="btn-channel-online" class="channel-toggle active py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-white text-sky-700 shadow-xs transition-all">
+                            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                            <span id="lbl-pmodal-online">Online App</span>
+                        </button>
+                        <button type="button" id="btn-channel-offline" class="channel-toggle py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 text-stone-600 hover:text-stone-900 transition-all">
+                            <i data-lucide="store" class="w-3.5 h-3.5"></i>
+                            <span id="lbl-pmodal-offline">Offline Store</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Store Presets + Custom Store Name -->
+                <div>
+                    <label id="lbl-pmodal-store" for="pmodal-store" class="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Store / App Name</label>
+                    <div id="store-presets" class="flex flex-wrap gap-1.5 mb-2"></div>
+                    <input id="pmodal-store" type="text" required placeholder="Enter store or app name..."
+                        class="w-full bg-cream border border-stone-200 focus:border-sage-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none">
+                </div>
+
+                <!-- Amount Paid & Category -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="lbl-pmodal-price" for="pmodal-price" class="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1">Amount Paid (₹)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 font-bold text-sm">₹</span>
+                            <input id="pmodal-price" type="number" step="0.01" min="0" required placeholder="0"
+                                class="w-full bg-cream border border-stone-200 focus:border-sage-500 focus:bg-white rounded-xl pl-8 pr-3.5 py-2.5 text-sm font-bold text-stone-900 focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label id="lbl-pmodal-category" for="pmodal-category" class="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1">Category</label>
+                        <select id="pmodal-category"
+                            class="w-full bg-cream border border-stone-200 focus:border-sage-500 focus:bg-white rounded-xl px-3 py-2.5 text-sm text-stone-900 focus:outline-none">
+                            <option value="Produce">Produce</option>
+                            <option value="Dairy & Eggs">Dairy & Eggs</option>
+                            <option value="Pantry & Staples">Pantry & Staples</option>
+                            <option value="Meat & Seafood">Meat & Seafood</option>
+                            <option value="Bakery">Bakery</option>
+                            <option value="Household">Household</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Planned vs Extra Toggle -->
+                <div class="flex items-center justify-between p-3 rounded-2xl bg-amber-50/70 border border-amber-200/70">
+                    <div>
+                        <span id="lbl-pmodal-extra-title" class="text-xs font-bold text-amber-950 block">Unplanned / Extra Purchase?</span>
+                        <span id="lbl-pmodal-extra-sub" class="text-[11px] text-amber-800/80">Flag items bought outside your planned list</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input id="pmodal-is-extra" type="checkbox" class="sr-only peer">
+                        <div class="w-10 h-5 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
+                    </label>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" id="btn-cancel-pmodal" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition-colors flex items-center gap-1.5">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span id="lbl-pmodal-save">Save Purchase</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: EDIT / ADD PLANNED GROCERY ITEM                  -->
+    <!-- ========================================================= -->
+    <div id="item-modal" class="hidden fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-xl border border-stone-200 space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-title" class="font-display font-bold text-lg text-stone-900">Edit Planned Item</h3>
+                <button type="button" id="btn-close-modal" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="item-form" class="space-y-4">
+                <input type="hidden" id="edit-item-id">
+                <div>
+                    <label id="lbl-modal-name" for="edit-item-name" class="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Item Name</label>
+                    <input id="edit-item-name" type="text" required placeholder="e.g., Organic Whole Milk / പാൽ"
+                        class="w-full bg-cream border border-stone-200 focus:border-sage-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-500/20">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="lbl-modal-qty" for="edit-item-qty" class="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Quantity & Unit</label>
+                        <input id="edit-item-qty" type="text" placeholder="e.g., 2 liters, 500g"
+                            class="w-full bg-cream border border-stone-200 focus:border-sage-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-500/20">
+                    </div>
+                    <div>
+                        <label id="lbl-modal-cat" for="edit-item-category" class="block text-xs font-semibold text-stone-600 uppercase tracking-wider mb-1.5">Category</label>
+                        <select id="edit-item-category"
+                            class="w-full bg-cream border border-stone-200 focus:border-sage-500 focus:bg-white rounded-xl px-3 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-500/20">
+                            <option value="Produce">Produce</option>
+                            <option value="Dairy & Eggs">Dairy & Eggs</option>
+                            <option value="Pantry & Staples">Pantry & Staples</option>
+                            <option value="Meat & Seafood">Meat & Seafood</option>
+                            <option value="Bakery">Bakery</option>
+                            <option value="Household">Household</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" id="btn-cancel-modal" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:bg-stone-100 transition-colors">
+                        Cancel
+                    </button>
+                    <button id="lbl-modal-save" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-sage-500 hover:bg-sage-600 text-white shadow-sm transition-colors">
+                        Save Item
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: VOICE GUIDE & COMMAND HISTORY                    -->
+    <!-- ========================================================= -->
+    <div id="help-modal" class="hidden fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-6 shadow-xl border border-stone-200 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-4 border-b border-stone-100">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-sage-100 text-sage-700 flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <h3 id="lbl-help-title" class="font-display font-bold text-lg text-stone-900">Voice Guide & Command Log</h3>
+                </div>
+                <button type="button" id="btn-close-help" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl hover:bg-stone-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="overflow-y-auto py-4 space-y-5 pr-1">
+                <div>
+                    <h4 id="lbl-help-commands-sub" class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2.5">Malayalam & English Voice Commands</h4>
+                    <div id="help-examples-grid" class="grid gap-2">
+                        <button type="button" class="example-prompt text-left p-3 rounded-2xl bg-cream hover:bg-sage-50 border border-stone-200/70 transition-colors group">
+                            <span class="text-xs font-bold text-sage-600 block mb-0.5">മലയാളം — ലിസ്റ്റിലേക്ക് ചേർക്കുക (Add Planned)</span>
+                            <span class="text-sm text-stone-800 group-hover:text-sage-900">"രണ്ട് ലിറ്റർ പാലും ഒരു കിലോ തക്കാളിയും ചേർക്കുക"</span>
+                        </button>
+                        <button type="button" class="example-prompt text-left p-3 rounded-2xl bg-cream hover:bg-sky-50 border border-stone-200/70 transition-colors group">
+                            <span class="text-xs font-bold text-sky-600 block mb-0.5">മലയാളം — ഓൺലൈൻ വാങ്ങൽ (Online Purchase)</span>
+                            <span class="text-sm text-stone-800 group-hover:text-sky-900">"ബ്ലിങ്കിറ്റിൽ നിന്ന് 140 രൂപയ്ക്ക് പാൽ വാങ്ങി"</span>
+                        </button>
+                        <button type="button" class="example-prompt text-left p-3 rounded-2xl bg-cream hover:bg-orange-50 border border-stone-200/70 transition-colors group">
+                            <span class="text-xs font-bold text-orange-600 block mb-0.5">മലയാളം — കടയിൽ നിന്ന് വാങ്ങിയത് (Offline Purchase)</span>
+                            <span class="text-sm text-stone-800 group-hover:text-orange-900">"മാർക്കറ്റിൽ നിന്ന് 60 രൂപയ്ക്ക് തക്കാളി വാങ്ങി"</span>
+                        </button>
+                        <button type="button" class="example-prompt text-left p-3 rounded-2xl bg-cream hover:bg-amber-50 border border-stone-200/70 transition-colors group">
+                            <span class="text-xs font-bold text-amber-700 block mb-0.5">മലയാളം / Manglish — അധികമായി വാങ്ങിയത് (Extra Buy)</span>
+                            <span class="text-sm text-stone-800 group-hover:text-amber-950">"സൂപ്പർമാർക്കറ്റിൽ നിന്ന് 150 രൂപയ്ക്ക് എക്സ്ട്രാ ചോക്ലേറ്റ് വാങ്ങി"</span>
+                        </button>
+                        <button type="button" class="example-prompt text-left p-3 rounded-2xl bg-cream hover:bg-sage-50 border border-stone-200/70 transition-colors group">
+                            <span class="text-xs font-bold text-sage-600 block mb-0.5">English — Plan & Log Purchases</span>
+                            <span class="text-sm text-stone-800 group-hover:text-sage-900">"Add 2 liters milk, eggs, and remove onions"</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 id="lbl-help-history-sub" class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">Recent Voice & Text Log</h4>
+                    <div id="history-list" class="space-y-2 text-sm">
+                        <p class="text-xs text-stone-400 italic">No commands executed in this session yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic with Firebase & Gemini API -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // ==========================================
+        // 1. STATE, I18N & CONFIGURATION
+        // ==========================================
+        const CATEGORIES = [
+            "Produce",
+            "Dairy & Eggs",
+            "Pantry & Staples",
+            "Meat & Seafood",
+            "Bakery",
+            "Household",
+            "Other"
+        ];
+
+        const CATEGORY_META = {
+            "Produce": { emoji: "🥬", color: "bg-emerald-500", badge: "bg-emerald-50 text-emerald-700 border-emerald-200/80" },
+            "Dairy & Eggs": { emoji: "🥛", color: "bg-sky-500", badge: "bg-sky-50 text-sky-700 border-sky-200/80" },
+            "Pantry & Staples": { emoji: "🫙", color: "bg-amber-500", badge: "bg-amber-50 text-amber-800 border-amber-200/80" },
+            "Meat & Seafood": { emoji: "🥩", color: "bg-rose-500", badge: "bg-rose-50 text-rose-700 border-rose-200/80" },
+            "Bakery": { emoji: "🥖", color: "bg-orange-500", badge: "bg-orange-50 text-orange-700 border-orange-200/80" },
+            "Household": { emoji: "🧼", color: "bg-indigo-500", badge: "bg-indigo-50 text-indigo-700 border-indigo-200/80" },
+            "Other": { emoji: "📦", color: "bg-stone-500", badge: "bg-stone-100 text-stone-700 border-stone-200" }
+        };
+
+        const I18N = {
+            en: {
+                quickExtraFull: "Log Extra Buy",
+                quickExtraShort: "+ Extra",
+                micSpeak: "Speak",
+                micStop: "Stop",
+                voiceTitleIdle: "Tap the mic to add, remove, or log a purchase",
+                voiceTitleListening: "Listening to your voice note...",
+                tryPrefix: "Try:",
+                heroExample: '"Bought 2 liters milk from Blinkit for ₹140"',
+                inputPlaceholder: "Type command (e.g., 'Got extra dark chocolate at Supermarket for 150')...",
+                sendBtn: "Send",
+                doneBtn: "Done",
+                listeningHint: "Speak your grocery items or purchase...",
+                voiceLogBtn: "Voice Log",
+                navList: "Shopping List",
+                navPurchases: "Purchased Log",
+                navInsights: "Insights",
+                itemsNeeded: "Items Needed:",
+                addPlanned: "Add Planned Item",
+                allCategories: "All Categories",
+                loadingList: "Loading your kitchen list...",
+                emptyListTitle: "Your shopping list is clear!",
+                emptyListDesc: "Tap the microphone to add items you need, or log an unplanned purchase directly.",
+                emptyExample1: '+ "Add 2 liters milk, 1 dozen eggs, and bananas"',
+                emptyExample2: '+ "We need olive oil, sourdough bread, and dish soap"',
+                buyBtn: "Buy",
+                filterAll: "All Bought",
+                filterPlanned: "✓ Planned",
+                filterExtra: "⚡ Extra / Impulse",
+                filterOnline: "📱 Online",
+                filterOffline: "🏪 Offline Store",
+                recordPurchase: "Record Purchase",
+                filteredTotal: "Filtered Total:",
+                emptyPurchasesTitle: "No purchases logged yet",
+                emptyPurchasesDesc: "Check off items from your Shopping List as you buy them from Online apps or Offline stores, or speak a purchase note!",
+                emptyPurchaseExample: 'Try: "Bought tomatoes from local market for 60 rupees"',
+                statTotal: "Total Grocery Spend",
+                statPlanned: "Planned List Spend",
+                statExtra: "Extra / Impulse",
+                channelSplitTitle: "Online vs. Offline Spend",
+                channelSplitSub: "Channel split",
+                onlineApps: "Online Apps",
+                offlineWalkin: "Offline Walk-in",
+                budgetDiscTitle: "Budget Discipline: Planned vs. Extra",
+                budgetDiscSub: "Impulse tracker",
+                whereSpendTitle: "Where You Spend More",
+                whereSpendSub: "Ranked by store & delivery app",
+                catSpendTitle: "Spending by Category",
+                catSpendSub: "Where your grocery rupees go",
+                badgePlanned: "✓ Planned",
+                badgeExtra: "⚡ Extra Buy",
+                pmodalBadgePlanned: "✓ Planned Item Checkout",
+                pmodalBadgeExtra: "⚡ Extra / Impulse Purchase",
+                pmodalTitleDefault: "Record Purchase",
+                pmodalTitleExtra: "Log Unplanned / Extra Buy",
+                pmodalTitleEdit: "Edit Purchase Entry",
+                pmodalTitleCheckoff: "Check Off:",
+                lblItemName: "Item Name",
+                lblQty: "Quantity",
+                lblWhere: "Where did you buy it?",
+                lblOnlineApp: "Online App",
+                lblOfflineStore: "Offline Store",
+                lblStoreName: "Store / App Name",
+                lblAmountPaid: "Amount Paid (₹)",
+                lblCategory: "Category",
+                lblExtraTitle: "Unplanned / Extra Purchase?",
+                lblExtraSub: "Flag items bought outside your planned list",
+                btnCancel: "Cancel",
+                btnSavePurchase: "Save Purchase",
+                modalEditTitle: "Edit Planned Item",
+                modalAddTitle: "Add Planned Grocery Item",
+                btnSaveItem: "Save Item",
+                helpTitle: "Voice Guide & Command Log",
+                helpCommandsSub: "Malayalam & English Voice Commands",
+                helpHistorySub: "Recent Voice & Text Log",
+                noStoreSpend: "No store spending recorded yet.",
+                noCatSpend: "No category spending recorded yet.",
+                categories: {
+                    "Produce": "Produce",
+                    "Dairy & Eggs": "Dairy & Eggs",
+                    "Pantry & Staples": "Pantry & Staples",
+                    "Meat & Seafood": "Meat & Seafood",
+                    "Bakery": "Bakery",
+                    "Household": "Household",
+                    "Other": "Other"
+                }
+            },
+            ml: {
+                quickExtraFull: "അധികമായി വാങ്ങിയത്",
+                quickExtraShort: "+ അധികം",
+                micSpeak: "സംസാരിക്കുക",
+                micStop: "നിർത്തുക",
+                voiceTitleIdle: "സാധനങ്ങൾ ചേർക്കാനോ വാങ്ങിയത് രേഖപ്പെടുത്താനോ മൈക്ക് അമർത്തുക",
+                voiceTitleListening: "നിങ്ങളുടെ ശബ്ദം കേൾക്കുന്നു...",
+                tryPrefix: "ഉദാഹരണം:",
+                heroExample: '"ബ്ലിങ്കിറ്റിൽ നിന്ന് 140 രൂപയ്ക്ക് 2 ലിറ്റർ പാൽ വാങ്ങി"',
+                inputPlaceholder: "മലയാളത്തിലോ Manglish-ലോ ടൈപ്പ് ചെയ്യുക (ഉദാ: 2 liter paal add cheyyuka)...",
+                sendBtn: "അയയ്ക്കുക",
+                doneBtn: "പൂർത്തിയായി",
+                listeningHint: "വാങ്ങേണ്ടതോ വാങ്ങിയതോ ആയ സാധനങ്ങൾ പറയുക...",
+                voiceLogBtn: "വോയ്‌സ് ലോഗ്",
+                navList: "പലചരക്ക് ലിസ്റ്റ്",
+                navPurchases: "വാങ്ങിയവ",
+                navInsights: "ചെലവ് വിശകലനം",
+                itemsNeeded: "വാങ്ങാനുള്ളവ:",
+                addPlanned: "ലിസ്റ്റിലേക്ക് ചേർക്കുക",
+                allCategories: "എല്ലാ വിഭാഗങ്ങളും",
+                loadingList: "ലിസ്റ്റ് ലോഡ് ചെയ്യുന്നു...",
+                emptyListTitle: "പലചരക്ക് ലിസ്റ്റ് ശൂന്യമാണ്!",
+                emptyListDesc: "സാധനങ്ങൾ ചേർക്കാൻ മൈക്ക് അമർത്തുക, അല്ലെങ്കിൽ വാങ്ങിയ സാധനങ്ങൾ നേരിട്ട് രേഖപ്പെടുത്തുക.",
+                emptyExample1: '+ "രണ്ട് ലിറ്റർ പാലും ഒരു കിലോ തക്കാളിയും ചേർക്കുക"',
+                emptyExample2: '+ "വെളിച്ചെണ്ണ, ബ്രെഡ്, സോപ്പ് എന്നിവ ലിസ്റ്റിൽ ചേർക്കുക"',
+                buyBtn: "വാങ്ങി",
+                filterAll: "എല്ലാം",
+                filterPlanned: "✓ ലിസ്റ്റിലുണ്ടായിരുന്നത്",
+                filterExtra: "⚡ അധികമായി വാങ്ങിയത്",
+                filterOnline: "📱 ഓൺലൈൻ",
+                filterOffline: "🏪 കടയിൽ നിന്ന്",
+                recordPurchase: "വാങ്ങിയത് ചേർക്കുക",
+                filteredTotal: "ആകെ തുക:",
+                emptyPurchasesTitle: "വാങ്ങിയ സാധനങ്ങളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല",
+                emptyPurchasesDesc: "ഓൺലൈൻ ആപ്പുകളിൽ നിന്നോ കടകളിൽ നിന്നോ വാങ്ങുമ്പോൾ ലിസ്റ്റിൽ നിന്ന് ടിക്ക് ചെയ്യുക അല്ലെങ്കിൽ ശബ്ദത്തിലൂടെ പറയുക.",
+                emptyPurchaseExample: 'ഉദാഹരണം: "മാർക്കറ്റിൽ നിന്ന് 60 രൂപയ്ക്ക് തക്കാളി വാങ്ങി"',
+                statTotal: "ആകെ പലചരക്ക് ചെലവ്",
+                statPlanned: "ലിസ്റ്റിലെ സാധനങ്ങൾക്ക്",
+                statExtra: "അധികമായി വാങ്ങിയവയ്ക്ക്",
+                channelSplitTitle: "ഓൺലൈൻ vs കടയിൽ നിന്നുള്ള ചെലവ്",
+                channelSplitSub: "വാങ്ങിയ രീതി",
+                onlineApps: "ഓൺലൈൻ ആപ്പുകൾ",
+                offlineWalkin: "കടയിൽ നേരിട്ട്",
+                budgetDiscTitle: "ബജറ്റ് നിയന്ത്രണം: ലിസ്റ്റ് vs അധികം",
+                budgetDiscSub: "അധിക ചെലവ് ട്രാക്കർ",
+                whereSpendTitle: "കൂടുതൽ പണം ചെലവാകുന്നത് എവിടെ",
+                whereSpendSub: "കടകളും ഡെലിവറി ആപ്പുകളും",
+                catSpendTitle: "വിഭാഗം തിരിച്ചുള്ള ചെലവ്",
+                catSpendSub: "ഓരോ വിഭാഗത്തിലെയും ചെലവ്",
+                badgePlanned: "✓ ലിസ്റ്റിലുള്ളത്",
+                badgeExtra: "⚡ അധികം വാങ്ങിയത്",
+                pmodalBadgePlanned: "✓ ലിസ്റ്റിലെ സാധനം വാങ്ങൽ",
+                pmodalBadgeExtra: "⚡ അധികമായി വാങ്ങിയ സാധനം",
+                pmodalTitleDefault: "വാങ്ങിയത് രേഖപ്പെടുത്തുക",
+                pmodalTitleExtra: "അധികമായി വാങ്ങിയത് ചേർക്കുക",
+                pmodalTitleEdit: "വിവരങ്ങൾ തിരുത്തുക",
+                pmodalTitleCheckoff: "വാങ്ങിയത്:",
+                lblItemName: "സാധനത്തിന്റെ പേര്",
+                lblQty: "അളവ്",
+                lblWhere: "എവിടെ നിന്നാണ് വാങ്ങിയത്?",
+                lblOnlineApp: "ഓൺലൈൻ ആപ്പ്",
+                lblOfflineStore: "കട / സൂപ്പർമാർക്കറ്റ്",
+                lblStoreName: "കടയുടെ / ആപ്പിന്റെ പേര്",
+                lblAmountPaid: "നൽകിയ തുക (₹)",
+                lblCategory: "വിഭാഗം",
+                lblExtraTitle: "ലിസ്റ്റിൽ ഇല്ലാത്ത അധിക സാധനമാണോ?",
+                lblExtraSub: "ലിസ്റ്റിന് പുറമെ വാങ്ങിയവ പ്രത്യേകം അടയാളപ്പെടുത്തുക",
+                btnCancel: "റദ്ദാക്കുക",
+                btnSavePurchase: "സേവ് ചെയ്യുക",
+                modalEditTitle: "ലിസ്റ്റിലെ സാധനം തിരുത്തുക",
+                modalAddTitle: "ലിസ്റ്റിലേക്ക് പുതിയ സാധനം ചേർക്കുക",
+                btnSaveItem: "സേവ് ചെയ്യുക",
+                helpTitle: "വോയ്‌സ് സഹായി & ചരിത്രം",
+                helpCommandsSub: "മലയാളം & English വോയ്‌സ് കമാൻഡുകൾ",
+                helpHistorySub: "സമീപകാല വോയ്‌സ് / ടെക്സ്റ്റ് ലോഗ്",
+                noStoreSpend: "കടകളിലെ ചെലവുകളൊന്നും ഇതുവരെ രേഖപ്പെടുത്തിയിട്ടില്ല.",
+                noCatSpend: "വിഭാഗം തിരിച്ചുള്ള ചെലവുകളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.",
+                categories: {
+                    "Produce": "പച്ചക്കറികളും പഴങ്ങളും",
+                    "Dairy & Eggs": "പാലും മുട്ടയും",
+                    "Pantry & Staples": "പലചരക്ക് & ധാന്യങ്ങൾ",
+                    "Meat & Seafood": "മത്സ്യവും മാംസവും",
+                    "Bakery": "ബേക്കറി",
+                    "Household": "വീട്ടുസാധനങ്ങൾ",
+                    "Other": "മറ്റുള്ളവ"
+                }
+            }
+        };
+
+        const ONLINE_STORES = ["Blinkit", "BigBasket", "Zepto", "Swiggy Instamart", "Amazon Fresh"];
+        const OFFLINE_STORES = ["Local Kirana / Market", "Supermarket", "Reliance Fresh", "DMart", "Wholesale"];
+
+        let currentLang = localStorage.getItem("pantryvoice_lang") || "en";
+        let speechLang = localStorage.getItem("pantryvoice_speech_lang") || (currentLang === "ml" ? "ml-IN" : "en-IN");
+
+        let groceryItems = [];      // Planned shopping list items
+        let purchasedItems = [];    // Completed multi-source purchase entries
+        let commandHistory = [];
+
+        let activeView = "list";    // 'list' | 'purchases' | 'insights'
+        let currentCategoryFilter = "All";
+        let currentPurchaseFilter = "all"; // 'all' | 'planned' | 'extra' | 'online' | 'offline'
+
+        // Remember last-used source for super-fast item-by-item checkout
+        let lastUsedChannel = "online"; // 'online' | 'offline'
+        let lastUsedOnlineStore = "Blinkit";
+        let lastUsedOfflineStore = "Local Kirana / Market";
+
+        // Firebase variables
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'pantry-voice-default';
+
+        // Voice recording state
+        let isRecording = false;
+        let recognition = null;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let liveTranscript = "";
+        let speechRecognitionSupported = false;
+
+        // ==========================================
+        // 2. UI HELPERS, I18N & CURRENCY FORMATTING
+        // ==========================================
+        function t(key) {
+            return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+        }
+
+        function tCategory(cat) {
+            return (I18N[currentLang]?.categories?.[cat]) || cat;
+        }
+
+        function applyLanguageUI() {
+            const isMl = currentLang === "ml";
+
+            // Header language toggle pills
+            const btnEn = document.getElementById("lang-btn-en");
+            const btnMl = document.getElementById("lang-btn-ml");
+            if (isMl) {
+                btnMl.classList.add("bg-white", "text-stone-900", "shadow-2xs", "font-bold");
+                btnMl.classList.remove("text-stone-600", "font-semibold");
+                btnEn.classList.remove("bg-white", "text-stone-900", "shadow-2xs", "font-bold");
+                btnEn.classList.add("text-stone-600", "font-semibold");
+            } else {
+                btnEn.classList.add("bg-white", "text-stone-900", "shadow-2xs", "font-bold");
+                btnEn.classList.remove("text-stone-600", "font-semibold");
+                btnMl.classList.remove("bg-white", "text-stone-900", "shadow-2xs", "font-bold");
+                btnMl.classList.add("text-stone-600", "font-semibold");
+            }
+
+            // Speech language pills
+            const spMl = document.getElementById("speech-lang-ml");
+            const spEn = document.getElementById("speech-lang-en");
+            if (speechLang === "ml-IN") {
+                spMl.classList.add("bg-white", "text-sage-700", "shadow-2xs");
+                spMl.classList.remove("text-stone-600");
+                spEn.classList.remove("bg-white", "text-sage-700", "shadow-2xs");
+                spEn.classList.add("text-stone-600");
+            } else {
+                spEn.classList.add("bg-white", "text-stone-900", "shadow-2xs");
+                spEn.classList.remove("text-stone-600");
+                spMl.classList.remove("bg-white", "text-sage-700", "shadow-2xs");
+                spMl.classList.add("text-stone-600");
+            }
+
+            // Header & Voice Hero
+            document.getElementById("lbl-quick-extra-full").textContent = t("quickExtraFull");
+            document.getElementById("lbl-quick-extra-short").textContent = t("quickExtraShort");
+            document.getElementById("mic-label").textContent = isRecording ? t("micStop") : t("micSpeak");
+            document.getElementById("voice-status-title").textContent = isRecording ? t("voiceTitleListening") : t("voiceTitleIdle");
+            document.getElementById("lbl-try-prefix").textContent = t("tryPrefix");
+            document.getElementById("hero-example-prompt").textContent = t("heroExample");
+            document.getElementById("text-command-input").placeholder = t("inputPlaceholder");
+            document.getElementById("lbl-send-btn").textContent = t("sendBtn");
+            document.getElementById("btn-stop-send").textContent = t("doneBtn");
+            document.getElementById("btn-toggle-history").textContent = t("voiceLogBtn");
+
+            // Navigation tabs
+            document.getElementById("nav-lbl-list").textContent = t("navList");
+            document.getElementById("nav-lbl-purchases").textContent = t("navPurchases");
+            document.getElementById("nav-lbl-insights").textContent = t("navInsights");
+
+            // View 1: Shopping List
+            document.getElementById("lbl-items-needed").textContent = t("itemsNeeded");
+            document.getElementById("lbl-add-planned").textContent = t("addPlanned");
+            document.getElementById("lbl-loading-list").textContent = t("loadingList");
+            document.getElementById("lbl-empty-list-title").textContent = t("emptyListTitle");
+            document.getElementById("lbl-empty-list-desc").textContent = t("emptyListDesc");
+
+            const emptyExamples = document.getElementById("empty-list-examples").querySelectorAll(".example-prompt");
+            if (emptyExamples[0]) emptyExamples[0].textContent = t("emptyExample1");
+            if (emptyExamples[1]) emptyExamples[1].textContent = t("emptyExample2");
+
+            // Category Filter Pills
+            document.querySelectorAll(".cat-pill").forEach(pill => {
+                const cat = pill.dataset.category;
+                if (cat === "All") {
+                    pill.textContent = t("allCategories");
+                } else {
+                    const meta = CATEGORY_META[cat] || CATEGORY_META["Other"];
+                    pill.textContent = `${meta.emoji} ${tCategory(cat)}`;
+                }
+            });
+
+            // View 2: Purchased Log
+            document.getElementById("pfilter-all").textContent = t("filterAll");
+            document.getElementById("pfilter-planned").textContent = t("filterPlanned");
+            document.getElementById("pfilter-extra").textContent = t("filterExtra");
+            document.getElementById("pfilter-online").textContent = t("filterOnline");
+            document.getElementById("pfilter-offline").textContent = t("filterOffline");
+            document.getElementById("lbl-record-purchase").textContent = t("recordPurchase");
+            document.getElementById("lbl-filtered-total").textContent = t("filteredTotal");
+            document.getElementById("lbl-empty-purchases-title").textContent = t("emptyPurchasesTitle");
+            document.getElementById("lbl-empty-purchases-desc").textContent = t("emptyPurchasesDesc");
+            document.getElementById("empty-purchase-example").textContent = t("emptyPurchaseExample");
+
+            // View 3: Insights
+            document.getElementById("lbl-stat-total").textContent = t("statTotal");
+            document.getElementById("lbl-stat-planned").textContent = t("statPlanned");
+            document.getElementById("lbl-stat-extra").textContent = t("statExtra");
+            document.getElementById("lbl-channel-split-title").textContent = t("channelSplitTitle");
+            document.getElementById("lbl-channel-split-sub").textContent = t("channelSplitSub");
+            document.getElementById("lbl-online-apps").textContent = t("onlineApps");
+            document.getElementById("lbl-offline-walkin").textContent = t("offlineWalkin");
+            document.getElementById("lbl-budget-disc-title").textContent = t("budgetDiscTitle");
+            document.getElementById("lbl-budget-disc-sub").textContent = t("budgetDiscSub");
+            document.getElementById("lbl-where-spend-title").textContent = t("whereSpendTitle");
+            document.getElementById("lbl-where-spend-sub").textContent = t("whereSpendSub");
+            document.getElementById("lbl-cat-spend-title").textContent = t("catSpendTitle");
+            document.getElementById("lbl-cat-spend-sub").textContent = t("catSpendSub");
+
+            // Modals static labels
+            document.getElementById("lbl-pmodal-name").textContent = t("lblItemName");
+            document.getElementById("lbl-pmodal-qty").textContent = t("lblQty");
+            document.getElementById("lbl-pmodal-where").textContent = t("lblWhere");
+            document.getElementById("lbl-pmodal-online").textContent = t("lblOnlineApp");
+            document.getElementById("lbl-pmodal-offline").textContent = t("lblOfflineStore");
+            document.getElementById("lbl-pmodal-store").textContent = t("lblStoreName");
+            document.getElementById("lbl-pmodal-price").textContent = t("lblAmountPaid");
+            document.getElementById("lbl-pmodal-category").textContent = t("lblCategory");
+            document.getElementById("lbl-pmodal-extra-title").textContent = t("lblExtraTitle");
+            document.getElementById("lbl-pmodal-extra-sub").textContent = t("lblExtraSub");
+            document.getElementById("btn-cancel-pmodal").textContent = t("btnCancel");
+            document.getElementById("lbl-pmodal-save").textContent = t("btnSavePurchase");
+
+            document.getElementById("lbl-modal-name").textContent = t("lblItemName");
+            document.getElementById("lbl-modal-qty").textContent = t("lblQty");
+            document.getElementById("lbl-modal-cat").textContent = t("lblCategory");
+            document.getElementById("btn-cancel-modal").textContent = t("btnCancel");
+            document.getElementById("lbl-modal-save").textContent = t("btnSaveItem");
+
+            document.getElementById("lbl-help-title").textContent = t("helpTitle");
+            document.getElementById("lbl-help-commands-sub").textContent = t("helpCommandsSub");
+            document.getElementById("lbl-help-history-sub").textContent = t("helpHistorySub");
+
+            // Update category dropdown options in both modals
+            ["pmodal-category", "edit-item-category"].forEach(selectId => {
+                const sel = document.getElementById(selectId);
+                Array.from(sel.options).forEach(opt => {
+                    opt.textContent = tCategory(opt.value);
+                });
+            });
+
+            renderAllViews();
+        }
+
+        function setAppLanguage(lang) {
+            currentLang = lang === "ml" ? "ml" : "en";
+            localStorage.setItem("pantryvoice_lang", currentLang);
+            // Automatically align speech recognition language when switching UI language
+            setSpeechLanguage(currentLang === "ml" ? "ml-IN" : "en-IN");
+            applyLanguageUI();
+        }
+
+        function setSpeechLanguage(spLang) {
+            speechLang = spLang === "ml-IN" ? "ml-IN" : "en-IN";
+            localStorage.setItem("pantryvoice_speech_lang", speechLang);
+            if (recognition) {
+                recognition.lang = speechLang;
+            }
+            const spMl = document.getElementById("speech-lang-ml");
+            const spEn = document.getElementById("speech-lang-en");
+            if (speechLang === "ml-IN") {
+                spMl.classList.add("bg-white", "text-sage-700", "shadow-2xs");
+                spMl.classList.remove("text-stone-600");
+                spEn.classList.remove("bg-white", "text-sage-700", "shadow-2xs");
+                spEn.classList.add("text-stone-600");
+            } else {
+                spEn.classList.add("bg-white", "text-stone-900", "shadow-2xs");
+                spEn.classList.remove("text-stone-600");
+                spMl.classList.remove("bg-white", "text-sage-700", "shadow-2xs");
+                spMl.classList.add("text-stone-600");
+            }
+        }
+
+        function formatINR(amount) {
+            const num = Number(amount) || 0;
+            return "₹" + num.toLocaleString("en-IN", {
+                minimumFractionDigits: num % 1 === 0 ? 0 : 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatDateTime(ts) {
+            if (!ts) return "Just now";
+            const d = new Date(ts);
+            return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) +
+                " • " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+
+            const styles = {
+                success: "bg-stone-900 text-white border-stone-700",
+                error: "bg-terracotta-600 text-white border-terracotta-500",
+                info: "bg-white text-stone-800 border-stone-200 shadow-lg"
+            };
+
+            const iconName = type === "success" ? "check-circle-2" : type === "error" ? "alert-circle" : "sparkles";
+            const iconColor = type === "success" ? "text-emerald-400" : type === "error" ? "text-white" : "text-sage-600";
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border text-xs sm:text-sm font-medium shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-4 h-4 shrink-0 ${iconColor}"></i>
+                <span>${escapeHtml(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons({ root: toast });
+
+            requestAnimationFrame(() => {
+                toast.classList.remove("translate-y-2", "opacity-0");
+            });
+
+            setTimeout(() => {
+                toast.classList.add("opacity-0", "translate-y-2");
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function updateSyncStatus(status, colorClass) {
+            const dot = document.getElementById("sync-dot");
+            const text = document.getElementById("sync-status");
+            dot.className = `w-1.5 h-1.5 rounded-full ${colorClass}`;
+            text.textContent = status;
+        }
+
+        // ==========================================
+        // 3. FIREBASE INITIALIZATION & REAL-TIME SYNC
+        // ==========================================
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateSyncStatus("Local Preview Mode", "bg-amber-400");
+                    document.getElementById("list-loading").classList.add("hidden");
+                    renderAllViews();
+                    return;
+                }
+
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Rule 3: Auth before queries
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        updateSyncStatus("Synced with Cloud", "bg-emerald-500");
+                        subscribeToCollections(user.uid);
+                    }
+                });
+            } catch (err) {
+                console.error("Firebase init error:", err);
+                updateSyncStatus("Offline Mode", "bg-terracotta-500");
+                document.getElementById("list-loading").classList.add("hidden");
+                renderAllViews();
+            }
+        }
+
+        function subscribeToCollections(userId) {
+            // 1. Planned Grocery List collection (Rule 1 & 2)
+            const groceriesCol = collection(db, 'artifacts', appId, 'users', userId, 'groceries');
+            onSnapshot(groceriesCol, (snapshot) => {
+                groceryItems = snapshot.docs.map(docSnap => ({
+                    id: docSnap.id,
+                    ...docSnap.data()
+                })).filter(item => !item.completed); // Keep active needed items on list
+
+                groceryItems.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                document.getElementById("list-loading").classList.add("hidden");
+                renderAllViews();
+            }, (error) => {
+                console.error("Groceries subscription error:", error);
+                showToast("Could not sync grocery list", "error");
+            });
+
+            // 2. Multi-source Purchased Log collection (Rule 1 & 2)
+            const purchasesCol = collection(db, 'artifacts', appId, 'users', userId, 'purchases');
+            onSnapshot(purchasesCol, (snapshot) => {
+                purchasedItems = snapshot.docs.map(docSnap => ({
+                    id: docSnap.id,
+                    ...docSnap.data()
+                }));
+
+                purchasedItems.sort((a, b) => (b.purchasedAt || 0) - (a.purchasedAt || 0));
+                renderAllViews();
+            }, (error) => {
+                console.error("Purchases subscription error:", error);
+                showToast("Could not sync purchase history", "error");
+            });
+        }
+
+        // ==========================================
+        // 4. CRUD OPERATIONS (PLANNED + PURCHASES)
+        // ==========================================
+        async function addOrMergePlannedItem({ name, quantity, category }) {
+            const cleanName = (name || "").trim();
+            if (!cleanName) return;
+
+            const validCategory = CATEGORIES.includes(category) ? category : "Other";
+            const cleanQty = (quantity || "").trim();
+
+            const existing = groceryItems.find(
+                item => item.name.toLowerCase() === cleanName.toLowerCase()
+            );
+
+            if (existing) {
+                const updatedQty = cleanQty
+                    ? (existing.quantity ? `${existing.quantity} + ${cleanQty}` : cleanQty)
+                    : existing.quantity;
+                await updatePlannedItem(existing.id, {
+                    quantity: updatedQty,
+                    category: validCategory !== "Other" ? validCategory : existing.category
+                });
+                return;
+            }
+
+            const newItem = {
+                name: cleanName.charAt(0).toUpperCase() + cleanName.slice(1),
+                quantity: cleanQty,
+                category: validCategory,
+                completed: false,
+                createdAt: Date.now()
+            };
+
+            if (db && currentUser) {
+                const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'groceries');
+                await addDoc(colRef, newItem);
+            } else {
+                groceryItems.unshift({ id: crypto.randomUUID(), ...newItem });
+                renderAllViews();
+            }
+        }
+
+        async function updatePlannedItem(id, updates) {
+            if (db && currentUser) {
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'groceries', id);
+                await updateDoc(docRef, updates);
+            } else {
+                const idx = groceryItems.findIndex(i => i.id === id);
+                if (idx !== -1) {
+                    groceryItems[idx] = { ...groceryItems[idx], ...updates };
+                    renderAllViews();
+                }
+            }
+        }
+
+        async function deletePlannedItem(id) {
+            if (db && currentUser) {
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'groceries', id);
+                await deleteDoc(docRef);
+            } else {
+                groceryItems = groceryItems.filter(i => i.id !== id);
+                renderAllViews();
+            }
+        }
+
+        async function removePlannedItemsByName(targetNames) {
+            let removedCount = 0;
+            for (const target of targetNames) {
+                const lowerTarget = target.toLowerCase().trim();
+                if (!lowerTarget) continue;
+
+                const matches = groceryItems.filter(item =>
+                    item.name.toLowerCase().includes(lowerTarget) ||
+                    lowerTarget.includes(item.name.toLowerCase())
+                );
+
+                for (const match of matches) {
+                    await deletePlannedItem(match.id);
+                    removedCount++;
+                }
+            }
+            return removedCount;
+        }
+
+        // Record a multi-source purchase (removes matching planned item if applicable)
+        async function recordPurchaseEntry({ name, quantity, category, channel, store, price, isExtra, plannedItemId = null, purchaseId = null }) {
+            const cleanName = (name || "").trim();
+            if (!cleanName) return;
+
+            const validCategory = CATEGORIES.includes(category) ? category : "Other";
+            const validChannel = channel === "offline" ? "offline" : "online";
+            const cleanStore = (store || "").trim() || (validChannel === "online" ? "Online App" : "Offline Store");
+            const numericPrice = Math.max(0, parseFloat(price) || 0);
+
+            // Remember last-used source for fast sequential item-by-item shopping
+            lastUsedChannel = validChannel;
+            if (validChannel === "online") {
+                lastUsedOnlineStore = cleanStore;
+            } else {
+                lastUsedOfflineStore = cleanStore;
+            }
+
+            // If editing an existing purchase record
+            if (purchaseId) {
+                const updates = {
+                    name: cleanName.charAt(0).toUpperCase() + cleanName.slice(1),
+                    quantity: (quantity || "").trim(),
+                    category: validCategory,
+                    channel: validChannel,
+                    store: cleanStore,
+                    price: numericPrice,
+                    isExtra: Boolean(isExtra)
+                };
+                if (db && currentUser) {
+                    const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'purchases', purchaseId);
+                    await updateDoc(docRef, updates);
+                } else {
+                    const idx = purchasedItems.findIndex(p => p.id === purchaseId);
+                    if (idx !== -1) purchasedItems[idx] = { ...purchasedItems[idx], ...updates };
+                    renderAllViews();
+                }
+                return;
+            }
+
+            // Check if this item matches a planned item on the shopping list
+            let matchedPlanned = null;
+            if (plannedItemId) {
+                matchedPlanned = groceryItems.find(i => i.id === plannedItemId) || null;
+            } else {
+                const lowerName = cleanName.toLowerCase();
+                matchedPlanned = groceryItems.find(i =>
+                    i.name.toLowerCase().includes(lowerName) ||
+                    lowerName.includes(i.name.toLowerCase())
+                ) || null;
+            }
+
+            // Automatically flag as Extra/Unplanned if it wasn't on the planned list (unless explicitly marked planned)
+            const finalIsExtra = isExtra !== undefined && isExtra !== null
+                ? Boolean(isExtra)
+                : !Boolean(matchedPlanned);
+
+            const entry = {
+                name: cleanName.charAt(0).toUpperCase() + cleanName.slice(1),
+                quantity: (quantity || (matchedPlanned ? matchedPlanned.quantity : "") || "").trim(),
+                category: validCategory !== "Other" ? validCategory : (matchedPlanned ? matchedPlanned.category : "Other"),
+                channel: validChannel,
+                store: cleanStore,
+                price: numericPrice,
+                isExtra: finalIsExtra,
+                purchasedAt: Date.now()
+            };
+
+            if (db && currentUser) {
+                const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'purchases');
+                await addDoc(colRef, entry);
+            } else {
+                purchasedItems.unshift({ id: crypto.randomUUID(), ...entry });
+            }
+
+            // Remove from active planned list since it's now purchased
+            if (matchedPlanned) {
+                await deletePlannedItem(matchedPlanned.id);
+            } else {
+                renderAllViews();
+            }
+        }
+
+        async function deletePurchaseEntry(id) {
+            if (db && currentUser) {
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'purchases', id);
+                await deleteDoc(docRef);
+            } else {
+                purchasedItems = purchasedItems.filter(p => p.id !== id);
+                renderAllViews();
+            }
+        }
+
+        // ==========================================
+        // 5. GEMINI API NATURAL LANGUAGE & PURCHASE PARSING
+        // ==========================================
+        async function fetchWithBackoff(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function processCommandWithGemini({ text = null, audioBase64 = null, audioMimeType = null }) {
+            const banner = document.getElementById("processing-banner");
+            const processingText = document.getElementById("processing-text");
+            banner.classList.remove("hidden");
+            processingText.textContent = audioBase64
+                ? "Listening & translating your voice note..."
+            const systemPrompt = `You are a smart bilingual (Malayalam & English / Manglish) kitchen & grocery expense assistant for a household in Kerala/India.
+Analyze the user's voice note or text command—which may be in Malayalam script (മലയാളം), Manglish (Malayalam written in English letters like "2 liter paal add cheyyuka", "thakkali 60 roopakku supermarketil ninnu vaangi"), English, or a mix of both—and extract ALL grocery list updates and/or completed purchase records.
+
+Current preferred UI language: ${currentLang === "ml" ? "Malayalam (മലയാളം)" : "English"}.
+Current planned items on the user's shopping list: [${plannedNames || "none"}].
+
+Distinguish clearly between:
+1. "addItems": Items the user wants to ADD to their future shopping list (e.g., "രണ്ട് ലിറ്റർ പാലും ഒരു കിലോ തക്കാളിയും ചേർക്കുക", "2 liter paal add cheyyuka", "Add milk and eggs").
+2. "removeItems": Items the user wants to DELETE/REMOVE from their shopping list without buying (e.g., "ഉള്ളി ഒഴിവാക്കുക", "ulli listil ninnu kalayuka", "Remove eggs").
+3. "purchasedItems": Items the user ALREADY BOUGHT or GOT (e.g., "ബ്ലിങ്കിറ്റിൽ നിന്ന് 140 രൂപയ്ക്ക് പാൽ വാങ്ങി", "മാർക്കറ്റിൽ നിന്ന് 60 രൂപയ്ക്ക് തക്കാളി വാങ്ങി", "supermarketil ninnu 150 roopakku extra chocolate vaangi", "Bought 2L milk from Blinkit for 140").
+
+Language & Naming Rules:
+- If the user speaks/types in Malayalam script, keep item names naturally in Malayalam (or bilingual if helpful, e.g. "പാൽ (Milk)" or "പാൽ"). If they speak in English or Manglish, format the item name cleanly (e.g., "പാൽ" if UI is Malayalam, or "Milk" if UI is English).
+- Understand Malayalam numbers and units: "ഒരു/ഒന്ന്" (1), "രണ്ട്" (2), "മൂന്ന്" (3), "അര" (0.5 / half), "കാൽ" (0.25 / quarter), "കിലോ" (kg), "ലിറ്റർ" (L), "ഡസൻ" (dozen), "രൂപ / രൂപയ്ക്ക് / roopakku" (₹ INR).
+- For "removeItems", include BOTH the Malayalam and English equivalents if possible so matching against the existing list [${plannedNames || "none"}] succeeds reliably.
+
+Rules for "purchasedItems":
+- "name": Clean item name.
+- "quantity": Quantity/unit if stated (e.g., "2 ലിറ്റർ" or "2 liters", "1 കിലോ" or "1 kg"), else "".
+- "category": Strictly one of: "Produce", "Dairy & Eggs", "Pantry & Staples", "Meat & Seafood", "Bakery", "Household", "Other".
+- "channel": "online" (if bought from Blinkit / ബ്ലിങ്കിറ്റ്, BigBasket / ബിഗ്ബാസ്കറ്റ്, Zepto / സെപ്റ്റോ, Swiggy Instamart, Amazon, or any app/website) OR "offline" (if bought from local market / മാർക്കറ്റ്, kirana / പലചരക്ക് കട, supermarket / സൂപ്പർമാർക്കറ്റ്, Reliance, DMart, walk-in store, or unspecified).
+- "store": Specific store/app name (e.g., "Blinkit", "Local Market", "Supermarket"). Default to "${lastUsedChannel === 'online' ? lastUsedOnlineStore : lastUsedOfflineStore}" if not mentioned.
+- "price": Numeric amount paid in INR (e.g., 140). If multiple items were bought for a single combined total, split the price proportionally across the items so their sum equals the total. If no price was mentioned, set to 0.
+- "isExtra": Boolean. Set true if the user says "extra / എക്സ്ട്രാ / അധികമായി", "impulse", or if the item is NOT on the current planned list [${plannedNames || "none"}]. Set false if it matches a planned item on the list.
+
+Provide a concise, friendly "summary" in ${currentLang === "ml" ? "Malayalam (മലയാളം)" : "English"} describing everything done.`;
+
+            const parts = [];
+            if (text) {
+                parts.push({ text: `User command: "${text}"` });
+            } else {
+                parts.push({ text: "Transcribe this voice note and extract all grocery list or purchase actions." });
+            }
+
+            if (audioBase64 && audioMimeType) {
+                parts.push({
+                    inlineData: {
+                        mimeType: audioMimeType,
+                        data: audioBase64
+                    }
+                });
+            }
+
+            const payload = {
+                contents: [{ role: "user", parts }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            transcript: { type: "STRING" },
+                            summary: { type: "STRING" },
+                            addItems: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        name: { type: "STRING" },
+                                        quantity: { type: "STRING" },
+                                        category: { type: "STRING" }
+                                    },
+                                    required: ["name", "quantity", "category"]
+                                }
+                            },
+                            removeItems: {
+                                type: "ARRAY",
+                                items: { type: "STRING" }
+                            },
+                            purchasedItems: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        name: { type: "STRING" },
+                                        quantity: { type: "STRING" },
+                                        category: { type: "STRING" },
+                                        channel: { type: "STRING" },
+                                        store: { type: "STRING" },
+                                        price: { type: "NUMBER" },
+                                        isExtra: { type: "BOOLEAN" }
+                                    },
+                                    required: ["name", "quantity", "category", "channel", "store", "price", "isExtra"]
+                                }
+                            }
+                        },
+                        required: ["transcript", "summary", "addItems", "removeItems", "purchasedItems"]
+                    }
+                }
+            };
+
+            try {
+                const result = await fetchWithBackoff(apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawJson) throw new Error("Empty response from AI");
+
+                const parsed = JSON.parse(rawJson);
+                await executeParsedActions(parsed, text || parsed.transcript);
+            } catch (error) {
+                console.error("Gemini processing error:", error);
+                if (text && !text.toLowerCase().startsWith("remove")) {
+                    await addOrMergePlannedItem({ name: text, quantity: "", category: "Other" });
+                    showToast(`Added "${text}" to list`, "success");
+                } else {
+                    showToast("Couldn't process that command. Please try again.", "error");
+                }
+            } finally {
+                banner.classList.add("hidden");
+            }
+        }
+
+        async function executeParsedActions(parsed, originalText) {
+            let actionsTaken = [];
+
+            // 1. Add planned items
+            if (Array.isArray(parsed.addItems) && parsed.addItems.length > 0) {
+                for (const item of parsed.addItems) {
+                    await addOrMergePlannedItem(item);
+                }
+                actionsTaken.push(`Added ${parsed.addItems.length} planned item${parsed.addItems.length > 1 ? 's' : ''}`);
+            }
+
+            // 2. Remove planned items
+            if (Array.isArray(parsed.removeItems) && parsed.removeItems.length > 0) {
+                const removed = await removePlannedItemsByName(parsed.removeItems);
+                if (removed > 0) {
+                    actionsTaken.push(`Removed ${removed} item${removed > 1 ? 's' : ''}`);
+                }
+            }
+
+            // 3. Log completed multi-source purchases
+            if (Array.isArray(parsed.purchasedItems) && parsed.purchasedItems.length > 0) {
+                for (const pItem of parsed.purchasedItems) {
+                    await recordPurchaseEntry({
+                        name: pItem.name,
+                        quantity: pItem.quantity,
+                        category: pItem.category,
+                        channel: pItem.channel,
+                        store: pItem.store,
+                        price: pItem.price,
+                        isExtra: pItem.isExtra
+                    });
+                }
+                actionsTaken.push(`Logged ${parsed.purchasedItems.length} purchase${parsed.purchasedItems.length > 1 ? 's' : ''}`);
+            }
+
+            const finalSummary = parsed.summary || (actionsTaken.length > 0 ? actionsTaken.join(" • ") : "No matching list changes found");
+            const displayTranscript = originalText || parsed.transcript || "Voice command";
+
+            recordCommandLog(finalSummary, displayTranscript);
+            showToast(finalSummary, "success");
+        }
+
+        function recordCommandLog(summary, transcript) {
+            commandHistory.unshift({
+                summary,
+                transcript,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            if (commandHistory.length > 15) commandHistory.pop();
+
+            const logSection = document.getElementById("command-log-section");
+            logSection.classList.remove("hidden");
+            document.getElementById("log-summary").textContent = summary;
+            document.getElementById("log-transcript").textContent = `"${transcript}"`;
+
+            const historyList = document.getElementById("history-list");
+            historyList.innerHTML = commandHistory.map(entry => `
+                <div class="p-3 rounded-xl bg-cream border border-stone-200/70">
+                    <div class="flex items-center justify-between text-xs text-stone-400 mb-0.5">
+                        <span class="font-semibold text-sage-700">${escapeHtml(entry.summary)}</span>
+                        <span>${escapeHtml(entry.time)}</span>
+                    </div>
+                    <p class="text-xs text-stone-600 italic">"${escapeHtml(entry.transcript)}"</p>
+                </div>
+            `).join("");
+        }
+
+        // ==========================================
+        // 6. VOICE RECOGNITION & AUDIO RECORDER
+        // ==========================================
+        function setupVoiceCapabilities() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition) {
+                speechRecognitionSupported = true;
+                recognition = new SpeechRecognition();
+                recognition.lang = speechLang;
+                recognition.interimResults = true;
+                recognition.continuous = true;
+
+                recognition.onresult = (event) => {
+                    let interim = "";
+                    let finalChunk = "";
+                    for (let i = event.resultIndex; i < event.results.length; ++i) {
+                        if (event.results[i].isFinal) {
+                            finalChunk += event.results[i][0].transcript;
+                        } else {
+                            interim += event.results[i][0].transcript;
+                        }
+                    }
+                    if (finalChunk) {
+                        liveTranscript = (liveTranscript + " " + finalChunk).trim();
+                    }
+                    const display = (liveTranscript + " " + interim).trim();
+                    document.getElementById("live-transcript-text").textContent = display || "Listening...";
+                };
+
+                recognition.onerror = (event) => {
+                    if (event.error === 'not-allowed') {
+                        showToast("Microphone permission denied. Please allow access or type below.", "error");
+                        stopRecording(false);
+                    }
+                };
+
+                recognition.onend = () => {
+                    if (isRecording && speechRecognitionSupported) {
+                        try { recognition.start(); } catch (e) {}
+                    }
+                };
+            }
+        }
+
+        async function startRecording() {
+            if (isRecording) return;
+            isRecording = true;
+            liveTranscript = "";
+            audioChunks = [];
+
+            const btnMic = document.getElementById("btn-mic");
+            const micIcon = document.getElementById("mic-icon");
+            const micLabel = document.getElementById("mic-label");
+            const pulseRing = document.getElementById("mic-pulse-ring");
+            const visualizer = document.getElementById("sound-visualizer");
+            const statusTitle = document.getElementById("voice-status-title");
+            const transcriptBox = document.getElementById("live-transcript-box");
+
+            btnMic.classList.remove("bg-sage-500", "hover:bg-sage-600", "shadow-sage-500/25");
+            btnMic.classList.add("bg-terracotta-500", "hover:bg-terracotta-600", "shadow-terracotta-500/30");
+            micIcon.setAttribute("data-lucide", "square");
+            micLabel.textContent = t("micStop");
+            pulseRing.classList.remove("hidden");
+            visualizer.classList.remove("hidden");
+            statusTitle.textContent = t("voiceTitleListening");
+            transcriptBox.classList.remove("hidden");
+            document.getElementById("live-transcript-text").textContent = t("listeningHint");
+            lucide.createIcons({ root: btnMic });
+
+            if (speechRecognitionSupported && recognition) {
+                try {
+                    recognition.lang = speechLang;
+                    recognition.start();
+                } catch (e) {
+                    console.warn("SpeechRecognition start warning:", e);
+                }
+            } else {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.ondataavailable = (e) => {
+                        if (e.data.size > 0) audioChunks.push(e.data);
+                    };
+                    mediaRecorder.onstop = async () => {
+                        stream.getTracks().forEach(track => track.stop());
+                        if (audioChunks.length > 0) {
+                            const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                            const reader = new FileReader();
+                            reader.onloadend = async () => {
+                                const base64Audio = reader.result.split(',')[1];
+                                await processCommandWithGemini({
+                                    audioBase64: base64Audio,
+                                    audioMimeType: audioBlob.type || 'audio/webm'
+                                });
+                            };
+                            reader.readAsDataURL(audioBlob);
+                        }
+                    };
+                    mediaRecorder.start();
+                } catch (err) {
+                    console.error("Audio capture error:", err);
+                    showToast("Microphone unavailable. You can type your command below.", "error");
+                    stopRecording(false);
+                }
+            }
+        }
+
+        async function stopRecording(shouldProcess = true) {
+            if (!isRecording) return;
+            isRecording = false;
+
+            const btnMic = document.getElementById("btn-mic");
+            const micIcon = document.getElementById("mic-icon");
+            const micLabel = document.getElementById("mic-label");
+            const pulseRing = document.getElementById("mic-pulse-ring");
+            const visualizer = document.getElementById("sound-visualizer");
+            const statusTitle = document.getElementById("voice-status-title");
+            const transcriptBox = document.getElementById("live-transcript-box");
+
+            btnMic.classList.add("bg-sage-500", "hover:bg-sage-600", "shadow-sage-500/25");
+            btnMic.classList.remove("bg-terracotta-500", "hover:bg-terracotta-600", "shadow-terracotta-500/30");
+            micIcon.setAttribute("data-lucide", "mic");
+            micLabel.textContent = t("micSpeak");
+            pulseRing.classList.add("hidden");
+            visualizer.classList.add("hidden");
+            statusTitle.textContent = t("voiceTitleIdle");
+            transcriptBox.classList.add("hidden");
+            lucide.createIcons({ root: btnMic });
+
+            if (speechRecognitionSupported && recognition) {
+                try {
+                    recognition.stop();
+                } catch (e) {}
+
+                setTimeout(async () => {
+                    const capturedText = document.getElementById("live-transcript-text").textContent;
+                    const finalSpeech = liveTranscript || (capturedText !== t("listeningHint") && capturedText !== "Listening..." ? capturedText : "");
+                    if (shouldProcess && finalSpeech.trim()) {
+                        await processCommandWithGemini({ text: finalSpeech.trim() });
+                    } else if (shouldProcess) {
+                        showToast(currentLang === "ml" ? "ശബ്ദം വ്യക്തമായില്ല, വീണ്ടും ശ്രമിക്കൂ!" : "Didn't catch any words. Try again!", "info");
+                    }
+                }, 300);
+            } else if (mediaRecorder && mediaRecorder.state !== "inactive") {
+                if (!shouldProcess) audioChunks = [];
+                mediaRecorder.stop();
+            }
+        }
+
+        // ==========================================
+        // 7. RENDERING ALL THREE VIEWS
+        // ==========================================
+        function renderAllViews() {
+            document.getElementById("nav-badge-list").textContent = groceryItems.length;
+            document.getElementById("nav-badge-purchases").textContent = purchasedItems.length;
+
+            renderShoppingList();
+            renderPurchasesLog();
+            renderInsightsDashboard();
+        }
+
+        // --- VIEW 1: SHOPPING LIST ---
+        function renderShoppingList() {
+            const groupsContainer = document.getElementById("grocery-groups");
+            const emptyState = document.getElementById("list-empty");
+
+            document.getElementById("count-needed").textContent = groceryItems.length;
+
+            const filtered = groceryItems.filter(item => {
+                if (currentCategoryFilter !== "All" && item.category !== currentCategoryFilter) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                groupsContainer.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+
+            const grouped = {};
+            CATEGORIES.forEach(cat => grouped[cat] = []);
+
+            filtered.forEach(item => {
+                const cat = CATEGORIES.includes(item.category) ? item.category : "Other";
+                grouped[cat].push(item);
+            });
+
+            let html = "";
+            for (const cat of CATEGORIES) {
+                const items = grouped[cat];
+                if (items.length === 0) continue;
+
+                const meta = CATEGORY_META[cat] || CATEGORY_META["Other"];
+                html += `
+                    <div class="bg-white rounded-3xl border border-stone-200/80 shadow-2xs overflow-hidden">
+                        <div class="px-4 sm:px-5 py-3 bg-sand/50 border-b border-stone-100 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base">${meta.emoji}</span>
+                                <h3 class="font-display font-bold text-sm text-stone-800">${escapeHtml(tCategory(cat))}</h3>
+                            </div>
+                            <span class="text-xs font-semibold text-stone-400 bg-white px-2.5 py-0.5 rounded-full border border-stone-200/70">
+                                ${items.length}
+                            </span>
+                        </div>
+                        <ul class="divide-y divide-stone-100">
+                            ${items.map(item => renderPlannedItemRow(item, meta)).join("")}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            groupsContainer.innerHTML = html;
+            lucide.createIcons({ root: groupsContainer });
+        }
+
+        function renderPlannedItemRow(item, meta) {
+            return `
+                <li class="group px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-cream/60 transition-colors">
+                    <div class="flex items-center gap-3.5 flex-1 min-w-0">
+                        <button type="button" data-action="buy" data-id="${item.id}" aria-label="Buy ${escapeHtml(item.name)}"
+                            class="w-7 h-7 rounded-xl border-2 border-stone-300 hover:border-sage-500 hover:bg-sage-50 bg-white flex items-center justify-center shrink-0 transition-all text-transparent hover:text-sage-600"
+                            title="Mark as Bought & Record Price/Store">
+                            <i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>
+                        </button>
+
+                        <div class="flex-1 min-w-0 cursor-pointer" data-action="buy" data-id="${item.id}">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-semibold text-sm sm:text-base text-stone-900 truncate">
+                                    ${escapeHtml(item.name)}
+                                </span>
+                                ${item.quantity ? `
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-semibold bg-sage-50 text-sage-700 border border-sage-200/70">
+                                        ${escapeHtml(item.quantity)}
+                                    </span>
+                                ` : ''}
+                            </div>
+                            <div class="mt-0.5 flex items-center gap-1.5 sm:hidden">
+                                <span class="text-[11px] font-medium px-2 py-0.2 rounded-md border ${meta.badge}">
+                                    ${escapeHtml(tCategory(item.category))}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" data-action="buy" data-id="${item.id}"
+                            class="text-xs font-bold text-sage-700 bg-sage-50 hover:bg-sage-500 hover:text-white border border-sage-200 px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1">
+                            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+                            <span>${escapeHtml(t("buyBtn"))}</span>
+                        </button>
+                        <button type="button" data-action="edit" data-id="${item.id}" title="Edit item"
+                            class="p-2 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-xl transition-colors">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" data-action="delete" data-id="${item.id}" title="Delete item"
+                            class="p-2 text-stone-400 hover:text-terracotta-600 hover:bg-terracotta-50 rounded-xl transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </li>
+            `;
+        }
+
+        // --- VIEW 2: PURCHASED LOG ---
+        function renderPurchasesLog() {
+            const container = document.getElementById("purchases-list-container");
+            const emptyState = document.getElementById("purchases-empty");
+
+            const filtered = purchasedItems.filter(p => {
+                if (currentPurchaseFilter === "planned") return !p.isExtra;
+                if (currentPurchaseFilter === "extra") return Boolean(p.isExtra);
+                if (currentPurchaseFilter === "online") return p.channel === "online";
+                if (currentPurchaseFilter === "offline") return p.channel === "offline";
+                return true;
+            });
+
+            const filteredSum = filtered.reduce((acc, p) => acc + (Number(p.price) || 0), 0);
+            document.getElementById("purchase-filtered-count").textContent = filtered.length;
+            document.getElementById("purchase-filtered-total").textContent = formatINR(filteredSum);
+
+            if (filtered.length === 0) {
+                container.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+
+            container.innerHTML = filtered.map(p => {
+                const catMeta = CATEGORY_META[p.category] || CATEGORY_META["Other"];
+                const isOnline = p.channel === "online";
+                const channelBadge = isOnline
+                    ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200/80"><i data-lucide="smartphone" class="w-3 h-3"></i> ${escapeHtml(p.store)}</span>`
+                    : `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-800 border border-orange-200/80"><i data-lucide="store" class="w-3 h-3"></i> ${escapeHtml(p.store)}</span>`;
+
+                const planBadge = p.isExtra
+                    ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300/80">${escapeHtml(t("badgeExtra"))}</span>`
+                    : `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200/80">${escapeHtml(t("badgePlanned"))}</span>`;
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 border ${p.isExtra ? 'border-amber-200/90' : 'border-stone-200/80'} shadow-2xs flex items-center justify-between gap-3">
+                        <div class="flex items-start gap-3 min-w-0 flex-1">
+                            <div class="w-10 h-10 rounded-2xl ${p.isExtra ? 'bg-amber-50' : 'bg-sand'} flex items-center justify-center text-lg shrink-0">
+                                ${catMeta.emoji}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h4 class="font-display font-bold text-sm sm:text-base text-stone-900 truncate">${escapeHtml(p.name)}</h4>
+                                    ${p.quantity ? `<span class="text-xs font-semibold text-stone-500 bg-stone-100 px-2 py-0.5 rounded-md">${escapeHtml(p.quantity)}</span>` : ''}
+                                </div>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                    ${channelBadge}
+                                    ${planBadge}
+                                    <span class="text-[11px] text-stone-400 ml-1">${formatDateTime(p.purchasedAt)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="text-right mr-1">
+                                <div class="font-display font-extrabold text-base sm:text-lg text-stone-900">${formatINR(p.price)}</div>
+                                <div class="text-[10px] font-medium text-stone-400">${escapeHtml(tCategory(p.category))}</div>
+                            </div>
+                            <button type="button" data-paction="edit" data-id="${p.id}" title="Edit purchase"
+                                class="p-2 text-stone-400 hover:text-stone-700 hover:bg-stone-100 rounded-xl transition-colors">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" data-paction="delete" data-id="${p.id}" title="Delete purchase"
+                                class="p-2 text-stone-400 hover:text-terracotta-600 hover:bg-terracotta-50 rounded-xl transition-colors">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            lucide.createIcons({ root: container });
+        }
+
+        // --- VIEW 3: SPENDING INSIGHTS & ANALYTICS ---
+        function renderInsightsDashboard() {
+            const totalSpend = purchasedItems.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
+            const totalCount = purchasedItems.length;
+
+            const plannedEntries = purchasedItems.filter(p => !p.isExtra);
+            const extraEntries = purchasedItems.filter(p => Boolean(p.isExtra));
+
+            const plannedSpend = plannedEntries.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
+            const extraSpend = extraEntries.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
+
+            const plannedPct = totalSpend > 0 ? Math.round((plannedSpend / totalSpend) * 100) : 0;
+            const extraPct = totalSpend > 0 ? (100 - plannedPct) : 0;
+
+            const isMl = currentLang === "ml";
+
+            document.getElementById("stat-total-spend").textContent = formatINR(totalSpend);
+            document.getElementById("stat-total-items").textContent = isMl
+                ? `ആകെ വാങ്ങിയ ${totalCount} സാധനങ്ങൾ`
+                : `Across ${totalCount} item${totalCount === 1 ? '' : 's'} purchased`;
+
+            document.getElementById("stat-planned-spend").textContent = formatINR(plannedSpend);
+            document.getElementById("stat-planned-pct").textContent = `${plannedPct}%`;
+            document.getElementById("stat-planned-count").textContent = isMl
+                ? `${plannedEntries.length} ലിസ്റ്റ് സാധനങ്ങൾ`
+                : `${plannedEntries.length} planned item${plannedEntries.length === 1 ? '' : 's'} bought`;
+
+            document.getElementById("stat-extra-spend").textContent = formatINR(extraSpend);
+            document.getElementById("stat-extra-pct").textContent = `${extraPct}%`;
+            document.getElementById("stat-extra-count").textContent = isMl
+                ? `${extraEntries.length} അധിക സാധനങ്ങൾ`
+                : `${extraEntries.length} unplanned extra${extraEntries.length === 1 ? '' : 's'} bought`;
+
+            // Online vs Offline
+            const onlineEntries = purchasedItems.filter(p => p.channel === "online");
+            const offlineEntries = purchasedItems.filter(p => p.channel === "offline");
+
+            const onlineSpend = onlineEntries.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
+            const offlineSpend = offlineEntries.reduce((sum, p) => sum + (Number(p.price) || 0), 0);
+
+            const onlinePct = totalSpend > 0 ? Math.round((onlineSpend / totalSpend) * 100) : 50;
+            const offlinePct = totalSpend > 0 ? (100 - onlinePct) : 50;
+
+            document.getElementById("bar-online-pct").style.width = `${onlinePct}%`;
+            document.getElementById("bar-offline-pct").style.width = `${offlinePct}%`;
+
+            document.getElementById("stat-online-amount").textContent = formatINR(onlineSpend);
+            document.getElementById("stat-online-meta").textContent = isMl
+                ? `${totalSpend > 0 ? onlinePct : 0}% • ${onlineEntries.length} എണ്ണം`
+                : `${totalSpend > 0 ? onlinePct : 0}% • ${onlineEntries.length} items`;
+
+            document.getElementById("stat-offline-amount").textContent = formatINR(offlineSpend);
+            document.getElementById("stat-offline-meta").textContent = isMl
+                ? `${totalSpend > 0 ? offlinePct : 0}% • ${offlineEntries.length} എണ്ണം`
+                : `${totalSpend > 0 ? offlinePct : 0}% • ${offlineEntries.length} items`;
+
+            // Planned vs Extra Bar & Callout
+            document.getElementById("bar-planned-pct").style.width = `${totalSpend > 0 ? plannedPct : 100}%`;
+            document.getElementById("bar-extra-pct").style.width = `${totalSpend > 0 ? extraPct : 0}%`;
+
+            const callout = document.getElementById("impulse-insight-callout");
+            if (totalSpend === 0) {
+                callout.textContent = isMl
+                    ? "വാങ്ങിയ സാധനങ്ങളുടെ വില രേഖപ്പെടുത്തുമ്പോൾ, ലിസ്റ്റിലെ സാധനങ്ങൾക്കും അധിക സാധനങ്ങൾക്കും എത്ര വീതം ചെലവായെന്ന് ഇവിടെ കാണാം."
+                    : "Log your purchases with prices to see how much of your grocery budget goes to planned essentials vs. unplanned impulse extras.";
+            } else if (extraSpend === 0) {
+                callout.innerHTML = isMl
+                    ? `<strong class="text-sage-700">100% കൃത്യമായ ബജറ്റ്!</strong> ഇതുവരെ ചെലവാക്കിയ മുഴുവൻ തുകയും ലിസ്റ്റിലുണ്ടായിരുന്ന സാധനങ്ങൾക്കാണ്.`
+                    : `<strong class="text-sage-700">100% on-plan!</strong> Every rupee spent so far was on your planned grocery list.`;
+            } else {
+                callout.innerHTML = isMl
+                    ? `നിങ്ങളുടെ ആകെ ചെലവിന്റെ <strong>${extraPct}% (${formatINR(extraSpend)})</strong> ലിസ്റ്റിന് പുറമെ <span class="text-amber-800 font-semibold">അധികമായി വാങ്ങിയ സാധനങ്ങൾക്കാണ്</span> ചെലവായത്.`
+                    : `<strong>${extraPct}% (${formatINR(extraSpend)})</strong> of your spending went toward <span class="text-amber-800 font-semibold">unplanned extra items</span> outside your original grocery list.`;
+            }
+
+            // Breakdown 1: Where You Spend More (By Store)
+            const storeMap = {};
+            purchasedItems.forEach(p => {
+                const key = p.store || "Unknown Store";
+                if (!storeMap[key]) {
+                    storeMap[key] = { store: key, channel: p.channel, total: 0, count: 0 };
+                }
+                storeMap[key].total += Number(p.price) || 0;
+                storeMap[key].count += 1;
+            });
+
+            const sortedStores = Object.values(storeMap).sort((a, b) => b.total - a.total);
+            const storeContainer = document.getElementById("chart-by-store");
+
+            if (sortedStores.length === 0) {
+                storeContainer.innerHTML = `<p class="text-xs text-stone-400 italic py-4 text-center">${escapeHtml(t("noStoreSpend"))}</p>`;
+            } else {
+                const maxStoreSpend = sortedStores[0].total || 1;
+                storeContainer.innerHTML = sortedStores.map((s, index) => {
+                    const widthPct = Math.max(6, Math.round((s.total / maxStoreSpend) * 100));
+                    const isOnline = s.channel === "online";
+                    const channelTag = isMl
+                        ? (isOnline ? "ഓൺലൈൻ" : "കട")
+                        : (isOnline ? "Online" : "Offline");
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <div class="flex items-center gap-1.5 font-semibold text-stone-800">
+                                    ${index === 0 ? '<span class="text-[10px] font-bold bg-stone-900 text-white px-1.5 py-0.5 rounded">#1</span>' : ''}
+                                    <span>${escapeHtml(s.store)}</span>
+                                    <span class="text-[10px] px-1.5 py-0.2 rounded ${isOnline ? 'bg-sky-50 text-sky-700' : 'bg-orange-50 text-orange-700'}">
+                                        ${channelTag}
+                                    </span>
+                                </div>
+                                <div class="font-display font-bold text-stone-900">
+                                    ${formatINR(s.total)} <span class="text-[11px] font-normal text-stone-400">(${s.count})</span>
+                                </div>
+                            </div>
+                            <div class="h-2 w-full bg-stone-100 rounded-full overflow-hidden">
+                                <div style="width: ${widthPct}%" class="h-full rounded-full ${isOnline ? 'bg-sky-500' : 'bg-orange-500'} transition-all duration-500"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            // Breakdown 2: Spending by Category
+            const catMap = {};
+            purchasedItems.forEach(p => {
+                const key = CATEGORIES.includes(p.category) ? p.category : "Other";
+                if (!catMap[key]) {
+                    catMap[key] = { category: key, total: 0, count: 0 };
+                }
+                catMap[key].total += Number(p.price) || 0;
+                catMap[key].count += 1;
+            });
+
+            const sortedCats = Object.values(catMap).sort((a, b) => b.total - a.total);
+            const catContainer = document.getElementById("chart-by-category");
+
+            if (sortedCats.length === 0) {
+                catContainer.innerHTML = `<p class="text-xs text-stone-400 italic py-4 text-center">${escapeHtml(t("noCatSpend"))}</p>`;
+            } else {
+                const maxCatSpend = sortedCats[0].total || 1;
+                catContainer.innerHTML = sortedCats.map(c => {
+                    const meta = CATEGORY_META[c.category] || CATEGORY_META["Other"];
+                    const widthPct = Math.max(6, Math.round((c.total / maxCatSpend) * 100));
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-stone-800">${meta.emoji} ${escapeHtml(tCategory(c.category))}</span>
+                                <span class="font-display font-bold text-stone-900">${formatINR(c.total)} <span class="text-[11px] font-normal text-stone-400">(${c.count})</span></span>
+                            </div>
+                            <div class="h-2 w-full bg-stone-100 rounded-full overflow-hidden">
+                                <div style="width: ${widthPct}%" class="h-full rounded-full ${meta.color} transition-all duration-500"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+        }
+
+        // ==========================================
+        // 8. MODAL & NAVIGATION CONTROLLERS
+        // ==========================================
+        function switchMainView(viewName) {
+            activeView = viewName;
+            document.querySelectorAll(".main-nav-tab").forEach(tab => {
+                const isTarget = tab.dataset.view === viewName;
+                tab.classList.toggle("bg-white", isTarget);
+                tab.classList.toggle("text-stone-900", isTarget);
+                tab.classList.toggle("shadow-sm", isTarget);
+                tab.classList.toggle("font-bold", isTarget);
+                tab.classList.toggle("text-stone-600", !isTarget);
+                tab.classList.toggle("font-semibold", !isTarget);
+            });
+
+            document.getElementById("view-list").classList.toggle("hidden", viewName !== "list");
+            document.getElementById("view-purchases").classList.toggle("hidden", viewName !== "purchases");
+            document.getElementById("view-insights").classList.toggle("hidden", viewName !== "insights");
+        }
+
+        function setPurchaseModalChannel(channel) {
+            const btnOnline = document.getElementById("btn-channel-online");
+            const btnOffline = document.getElementById("btn-channel-offline");
+            const presetsContainer = document.getElementById("store-presets");
+            const storeInput = document.getElementById("pmodal-store");
+
+            if (channel === "online") {
+                btnOnline.classList.add("bg-white", "text-sky-700", "shadow-xs", "font-bold");
+                btnOnline.classList.remove("text-stone-600", "font-semibold");
+                btnOffline.classList.remove("bg-white", "text-orange-800", "shadow-xs", "font-bold");
+                btnOffline.classList.add("text-stone-600", "font-semibold");
+
+                presetsContainer.innerHTML = ONLINE_STORES.map(s => `
+                    <button type="button" class="store-preset-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200/70 transition-colors">
+                        ${escapeHtml(s)}
+                    </button>
+                `).join("");
+
+                if (!storeInput.value || OFFLINE_STORES.includes(storeInput.value)) {
+                    storeInput.value = lastUsedOnlineStore;
+                }
+            } else {
+                btnOffline.classList.add("bg-white", "text-orange-800", "shadow-xs", "font-bold");
+                btnOffline.classList.remove("text-stone-600", "font-semibold");
+                btnOnline.classList.remove("bg-white", "text-sky-700", "shadow-xs", "font-bold");
+                btnOnline.classList.add("text-stone-600", "font-semibold");
+
+                presetsContainer.innerHTML = OFFLINE_STORES.map(s => `
+                    <button type="button" class="store-preset-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-200/70 transition-colors">
+                        ${escapeHtml(s)}
+                    </button>
+                `).join("");
+
+                if (!storeInput.value || ONLINE_STORES.includes(storeInput.value)) {
+                    storeInput.value = lastUsedOfflineStore;
+                }
+            }
+            btnOnline.dataset.selected = channel === "online" ? "true" : "false";
+        }
+
+        function openPurchaseModal({ plannedItem = null, purchaseItem = null, defaultExtra = false } = {}) {
+            const modal = document.getElementById("purchase-modal");
+            const badge = document.getElementById("pmodal-badge");
+            const title = document.getElementById("pmodal-title");
+
+            document.getElementById("pmodal-planned-id").value = plannedItem ? plannedItem.id : "";
+            document.getElementById("pmodal-purchase-id").value = purchaseItem ? purchaseItem.id : "";
+
+            if (purchaseItem) {
+                title.textContent = t("pmodalTitleEdit");
+                document.getElementById("pmodal-name").value = purchaseItem.name;
+                document.getElementById("pmodal-qty").value = purchaseItem.quantity || "";
+                document.getElementById("pmodal-price").value = purchaseItem.price || "";
+                document.getElementById("pmodal-category").value = purchaseItem.category || "Other";
+                document.getElementById("pmodal-is-extra").checked = Boolean(purchaseItem.isExtra);
+                document.getElementById("pmodal-store").value = purchaseItem.store || "";
+                setPurchaseModalChannel(purchaseItem.channel || "online");
+            } else if (plannedItem) {
+                title.textContent = `${t("pmodalTitleCheckoff")} ${plannedItem.name}`;
+                document.getElementById("pmodal-name").value = plannedItem.name;
+                document.getElementById("pmodal-qty").value = plannedItem.quantity || "";
+                document.getElementById("pmodal-price").value = "";
+                document.getElementById("pmodal-category").value = plannedItem.category || "Other";
+                document.getElementById("pmodal-is-extra").checked = false;
+                document.getElementById("pmodal-store").value = lastUsedChannel === "online" ? lastUsedOnlineStore : lastUsedOfflineStore;
+                setPurchaseModalChannel(lastUsedChannel);
+            } else {
+                title.textContent = defaultExtra ? t("pmodalTitleExtra") : t("pmodalTitleDefault");
+                document.getElementById("pmodal-name").value = "";
+                document.getElementById("pmodal-qty").value = "";
+                document.getElementById("pmodal-price").value = "";
+                document.getElementById("pmodal-category").value = "Produce";
+                document.getElementById("pmodal-is-extra").checked = Boolean(defaultExtra);
+                document.getElementById("pmodal-store").value = lastUsedChannel === "online" ? lastUsedOnlineStore : lastUsedOfflineStore;
+                setPurchaseModalChannel(lastUsedChannel);
+            }
+
+            updatePurchaseBadgePreview();
+            modal.classList.remove("hidden");
+            if (plannedItem) {
+                document.getElementById("pmodal-price").focus();
+            } else {
+                document.getElementById("pmodal-name").focus();
+            }
+        }
+
+        function updatePurchaseBadgePreview() {
+            const isExtra = document.getElementById("pmodal-is-extra").checked;
+            const badge = document.getElementById("pmodal-badge");
+            if (isExtra) {
+                badge.className = "inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 mb-1";
+                badge.textContent = t("pmodalBadgeExtra");
+            } else {
+                badge.className = "inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200 mb-1";
+                badge.textContent = t("pmodalBadgePlanned");
+            }
+        }
+
+        function closePurchaseModal() {
+            document.getElementById("purchase-modal").classList.add("hidden");
+        }
+
+        function openItemModal(item = null) {
+            const modal = document.getElementById("item-modal");
+            const title = document.getElementById("modal-title");
+            const idInput = document.getElementById("edit-item-id");
+            const nameInput = document.getElementById("edit-item-name");
+            const qtyInput = document.getElementById("edit-item-qty");
+            const catInput = document.getElementById("edit-item-category");
+
+            if (item) {
+                title.textContent = t("modalEditTitle");
+                idInput.value = item.id;
+                nameInput.value = item.name;
+                qtyInput.value = item.quantity || "";
+                catInput.value = CATEGORIES.includes(item.category) ? item.category : "Other";
+            } else {
+                title.textContent = t("modalAddTitle");
+                idInput.value = "";
+                nameInput.value = "";
+                qtyInput.value = "";
+                catInput.value = currentCategoryFilter !== "All" ? currentCategoryFilter : "Produce";
+            }
+
+            modal.classList.remove("hidden");
+            nameInput.focus();
+        }
+
+        function closeItemModal() {
+            document.getElementById("item-modal").classList.add("hidden");
+        }
+
+        // ==========================================
+        // 9. EVENT LISTENERS
+        // ==========================================
+        // Language & Speech Language Switchers
+        document.querySelectorAll(".lang-toggle-btn").forEach(btn => {
+            btn.addEventListener("click", () => setAppLanguage(btn.dataset.lang));
+        });
+
+        document.querySelectorAll(".speech-lang-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                setSpeechLanguage(btn.dataset.speech);
+                showToast(
+                    btn.dataset.speech === "ml-IN"
+                        ? "വോയ്‌സ് ഭാഷ: മലയാളം (ml-IN)"
+                        : "Voice language: English / Manglish (en-IN)",
+                    "info"
+                );
+            });
+        });
+
+        // Navigation Tabs
+        document.querySelectorAll(".main-nav-tab").forEach(tab => {
+            tab.addEventListener("click", () => switchMainView(tab.dataset.view));
+        });
+
+        // Microphone button toggle
+        document.getElementById("btn-mic").addEventListener("click", () => {
+            if (isRecording) {
+                stopRecording(true);
+            } else {
+                startRecording();
+            }
+        });
+
+        document.getElementById("btn-stop-send").addEventListener("click", () => {
+            stopRecording(true);
+        });
+
+        // Text command submission
+        const textInput = document.getElementById("text-command-input");
+        const clearInputBtn = document.getElementById("btn-clear-input");
+
+        textInput.addEventListener("input", () => {
+            clearInputBtn.classList.toggle("hidden", !textInput.value);
+        });
+
+        clearInputBtn.addEventListener("click", () => {
+            textInput.value = "";
+            clearInputBtn.classList.add("hidden");
+            textInput.focus();
+        });
+
+        document.getElementById("text-command-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const val = textInput.value.trim();
+            if (!val) return;
+            textInput.value = "";
+            clearInputBtn.classList.add("hidden");
+            await processCommandWithGemini({ text: val });
+        });
+
+        // Example prompt clicks
+        document.addEventListener("click", async (e) => {
+            const exampleBtn = e.target.closest(".example-prompt");
+            if (exampleBtn) {
+                const raw = exampleBtn.textContent.replace(/^(Try:\s*)?[+•]\s*/, "").replace(/^Try:\s*/, "").replace(/^["']|["']$/g, "").trim();
+                document.getElementById("help-modal").classList.add("hidden");
+                await processCommandWithGemini({ text: raw });
+            }
+        });
+
+        // Planned grocery item row actions
+        document.getElementById("grocery-groups").addEventListener("click", async (e) => {
+            const actionEl = e.target.closest("[data-action]");
+            if (!actionEl) return;
+
+            const action = actionEl.dataset.action;
+            const id = actionEl.dataset.id;
+            const item = groceryItems.find(i => i.id === id);
+            if (!item) return;
+
+            if (action === "buy") {
+                openPurchaseModal({ plannedItem: item });
+            } else if (action === "edit") {
+                openItemModal(item);
+            } else if (action === "delete") {
+                await deletePlannedItem(id);
+                showToast(`Removed ${item.name}`, "info");
+            }
+        });
+
+        // Purchased log row actions
+        document.getElementById("purchases-list-container").addEventListener("click", async (e) => {
+            const actionEl = e.target.closest("[data-paction]");
+            if (!actionEl) return;
+
+            const action = actionEl.dataset.paction;
+            const id = actionEl.dataset.id;
+            const item = purchasedItems.find(p => p.id === id);
+            if (!item) return;
+
+            if (action === "edit") {
+                openPurchaseModal({ purchaseItem: item });
+            } else if (action === "delete") {
+                await deletePurchaseEntry(id);
+                showToast(`Deleted purchase record for ${item.name}`, "info");
+            }
+        });
+
+        // Category Pills (Shopping List)
+        document.querySelectorAll(".cat-pill").forEach(pill => {
+            pill.addEventListener("click", () => {
+                document.querySelectorAll(".cat-pill").forEach(p => {
+                    p.classList.remove("bg-stone-900", "text-white", "font-semibold");
+                    p.classList.add("bg-white", "text-stone-600", "font-medium");
+                });
+                pill.classList.add("bg-stone-900", "text-white", "font-semibold");
+                pill.classList.remove("bg-white", "text-stone-600", "font-medium");
+                currentCategoryFilter = pill.dataset.category;
+                renderShoppingList();
+            });
+        });
+
+        // Purchase Filter Pills (Purchased Log)
+        document.querySelectorAll(".purchase-filter-pill").forEach(pill => {
+            pill.addEventListener("click", () => {
+                document.querySelectorAll(".purchase-filter-pill").forEach(p => {
+                    p.classList.remove("bg-stone-900", "text-white", "font-bold");
+                });
+                pill.classList.add("bg-stone-900", "text-white", "font-bold");
+                currentPurchaseFilter = pill.dataset.pfilter;
+                renderPurchasesLog();
+            });
+        });
+
+        // Purchase Modal Controls
+        document.getElementById("btn-quick-extra").addEventListener("click", () => openPurchaseModal({ defaultExtra: true }));
+        document.getElementById("btn-log-purchase-direct").addEventListener("click", () => openPurchaseModal({ defaultExtra: false }));
+        document.getElementById("btn-close-pmodal").addEventListener("click", closePurchaseModal);
+        document.getElementById("btn-cancel-pmodal").addEventListener("click", closePurchaseModal);
+
+        document.getElementById("btn-channel-online").addEventListener("click", () => setPurchaseModalChannel("online"));
+        document.getElementById("btn-channel-offline").addEventListener("click", () => setPurchaseModalChannel("offline"));
+
+        document.getElementById("store-presets").addEventListener("click", (e) => {
+            const btn = e.target.closest(".store-preset-btn");
+            if (btn) {
+                document.getElementById("pmodal-store").value = btn.textContent.trim();
+            }
+        });
+
+        document.getElementById("pmodal-is-extra").addEventListener("change", updatePurchaseBadgePreview);
+
+        document.getElementById("purchase-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const plannedItemId = document.getElementById("pmodal-planned-id").value || null;
+            const purchaseId = document.getElementById("pmodal-purchase-id").value || null;
+            const name = document.getElementById("pmodal-name").value.trim();
+            const quantity = document.getElementById("pmodal-qty").value.trim();
+            const channel = document.getElementById("btn-channel-online").dataset.selected === "true" ? "online" : "offline";
+            const store = document.getElementById("pmodal-store").value.trim();
+            const price = document.getElementById("pmodal-price").value;
+            const category = document.getElementById("pmodal-category").value;
+            const isExtra = document.getElementById("pmodal-is-extra").checked;
+
+            if (!name) return;
+
+            await recordPurchaseEntry({
+                name,
+                quantity,
+                category,
+                channel,
+                store,
+                price,
+                isExtra,
+                plannedItemId,
+                purchaseId
+            });
+
+            closePurchaseModal();
+            showToast(
+                purchaseId
+                    ? `Updated ${name} purchase`
+                    : `Bought ${name} (${formatINR(price)}) at ${store}`,
+                "success"
+            );
+        });
+
+        // Planned Item Modal controls
+        document.getElementById("btn-open-add-modal").addEventListener("click", () => openItemModal(null));
+        document.getElementById("btn-close-modal").addEventListener("click", closeItemModal);
+        document.getElementById("btn-cancel-modal").addEventListener("click", closeItemModal);
+
+        document.getElementById("item-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const id = document.getElementById("edit-item-id").value;
+            const name = document.getElementById("edit-item-name").value.trim();
+            const quantity = document.getElementById("edit-item-qty").value.trim();
+            const category = document.getElementById("edit-item-category").value;
+
+            if (!name) return;
+
+            if (id) {
+                await updatePlannedItem(id, { name, quantity, category });
+                showToast(`Updated ${name}`, "success");
+            } else {
+                await addOrMergePlannedItem({ name, quantity, category });
+                showToast(`Added ${name} to list`, "success");
+            }
+            closeItemModal();
+        });
+
+        // Help & History modal controls
+        document.getElementById("btn-help").addEventListener("click", () => {
+            document.getElementById("help-modal").classList.remove("hidden");
+        });
+        document.getElementById("btn-toggle-history").addEventListener("click", () => {
+            document.getElementById("help-modal").classList.remove("hidden");
+        });
+        document.getElementById("btn-close-help").addEventListener("click", () => {
+            document.getElementById("help-modal").classList.add("hidden");
+        });
+
+        // Close modals on backdrop click
+        [document.getElementById("item-modal"), document.getElementById("purchase-modal"), document.getElementById("help-modal")].forEach(modal => {
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal) modal.classList.add("hidden");
+            });
+        });
+
+        // Initialize app
+        setupVoiceCapabilities();
+        applyLanguageUI();
+        initFirebase();
+    </script>
+</body>
+</html>
